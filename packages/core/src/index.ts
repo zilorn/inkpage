@@ -1,6 +1,7 @@
 // Document model, page geometry, DOCX pipeline and editor logic.
 export * from "./types";
 export * from "./page";
+export * from "./slides";
 export * from "./utils";
 export * from "./storage";
 export * from "./demo";
