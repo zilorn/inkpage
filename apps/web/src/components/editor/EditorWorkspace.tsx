@@ -19,7 +19,9 @@ import { StatusBar, type EditorStats } from "./StatusBar";
 import { FindReplacePanel } from "./FindReplacePanel";
 import { PageSetupDialog } from "./PageSetupDialog";
 import { LinkDialog } from "./LinkDialog";
+import { EquationDialog, type EquationSubmit } from "./EquationDialog";
 import { TableToolbar } from "./TableToolbar";
+import { EquationToolbar } from "./EquationToolbar";
 import { EditorContextMenu } from "./EditorContextMenu";
 import { StatsDialog } from "./StatsDialog";
 import { EditorError, EditorLoading } from "./EditorLoading";
@@ -32,6 +34,13 @@ import { useTheme } from "../../hooks/useTheme";
 import { useDocumentActions } from "../../hooks/useDocumentActions";
 import { railWidth, sidebarCollapsed } from "../../stores/sidebar";
 import { getEditorUiState, applyLink, insertImageFile } from "@inkpage/core";
+import {
+  EQUATION_EDIT_EVENT,
+  insertEquation,
+  selectedEquation,
+  updateEquation,
+  type EquationEditRequest,
+} from "@inkpage/core";
 import type { EditorUiState } from "@inkpage/core";
 import type { PageSettings } from "@inkpage/core";
 import type { PreviewSnapshot } from "@inkpage/doc-render";
@@ -65,6 +74,7 @@ const EMPTY_STATE: EditorUiState = {
   canUndo: false,
   canRedo: false,
   inTable: false,
+  inEquation: false,
   selectedText: "",
 };
 
@@ -116,6 +126,12 @@ export const EditorWorkspace: Component<{ docId: string }> = props => {
   const [printPending, setPrintPending] = createSignal(false);
   const [exporting, setExporting] = createSignal(false);
   const [linkContext, setLinkContext] = createSignal({ text: "", href: null as string | null });
+  const [equationDialog, setEquationDialog] = createSignal<{
+    mode: "insert" | "edit";
+    latex: string;
+    display: boolean;
+    pos: number | null;
+  } | null>(null);
   const [contextMenu, setContextMenu] = createSignal<{ x: number; y: number } | null>(null);
 
   let imageInput: HTMLInputElement | undefined;
@@ -146,7 +162,18 @@ export const EditorWorkspace: Component<{ docId: string }> = props => {
       if (window.innerWidth < 700 && zoom() > 0.8) fitWidth();
     };
     window.addEventListener("resize", onResize);
-    onCleanup(() => window.removeEventListener("resize", onResize));
+    const onEquationEdit = (event: Event) => {
+      const detail = (event as CustomEvent<EquationEditRequest>).detail;
+      if (!detail) return;
+      setEquationDialog({ mode: "edit", latex: detail.latex, display: detail.display, pos: detail.pos });
+    };
+    // The node view dispatches a bubbling event so double-clicking a formula
+    // opens the dialog without the extension knowing about Solid.
+    document.addEventListener(EQUATION_EDIT_EVENT, onEquationEdit);
+    onCleanup(() => {
+      window.removeEventListener("resize", onResize);
+      document.removeEventListener(EQUATION_EDIT_EVENT, onEquationEdit);
+    });
   });
 
   function fitWidth() {
@@ -312,6 +339,38 @@ export const EditorWorkspace: Component<{ docId: string }> = props => {
     setLinkOpen(true);
   }
 
+  function openEquationDialog() {
+    setContextMenu(null);
+    setEquationDialog({ mode: "insert", latex: "", display: false, pos: null });
+  }
+
+  function editSelectedEquation() {
+    const editor = editorApi.editor();
+    if (!editor) return;
+    const found = selectedEquation(editor);
+    if (!found) return;
+    setContextMenu(null);
+    setEquationDialog({ mode: "edit", latex: found.latex, display: found.display, pos: found.pos });
+  }
+
+  function submitEquation(value: EquationSubmit) {
+    const editor = editorApi.editor();
+    const context = equationDialog();
+    setEquationDialog(null);
+    if (!editor || !context) return;
+    if (context.mode === "edit" && context.pos !== null) {
+      updateEquation(
+        editor,
+        { latex: context.latex, display: context.display, pos: context.pos },
+        value.latex,
+      );
+    } else {
+      insertEquation(editor, { latex: value.latex, display: value.display });
+    }
+    editorApi.refresh();
+    window.setTimeout(() => editorApi.focus(), 40);
+  }
+
   function handleEditorContextMenu(event: MouseEvent) {
     const editor = editorApi.editor();
     if (!editor) return;
@@ -320,11 +379,19 @@ export const EditorWorkspace: Component<{ docId: string }> = props => {
 
     const target = event.target instanceof Element ? event.target : null;
     const image = target?.closest("img");
+    const equation = target?.closest("[data-ink-equation]");
     let placed = false;
 
     if (image) {
       try {
         editor.commands.setNodeSelection(editor.view.posAtDOM(image, 0));
+        placed = true;
+      } catch {
+        placed = false;
+      }
+    } else if (equation) {
+      try {
+        editor.commands.setNodeSelection(editor.view.posAtDOM(equation, 0));
         placed = true;
       } catch {
         placed = false;
@@ -511,6 +578,7 @@ export const EditorWorkspace: Component<{ docId: string }> = props => {
                     onOpenPageSetup={() => setPageSetupOpen(true)}
                     onRequestImage={openImagePicker}
                     onOpenLink={openLinkDialog}
+                    onRequestEquation={openEquationDialog}
                     onOpenStats={() => setStatsOpen(true)}
                     onPageChange={next => {
                       session.updatePage(next);
@@ -556,6 +624,10 @@ export const EditorWorkspace: Component<{ docId: string }> = props => {
                     <TableToolbar editor={editorApi.editor()!} />
                   </Show>
 
+                  <Show when={viewMode() === "edit" && uiState().inEquation && editorApi.editor()}>
+                    <EquationToolbar editor={editorApi.editor()!} onEdit={editSelectedEquation} />
+                  </Show>
+
                   <Show when={findOpen()}>
                     <FindReplacePanel
                       editor={editorApi.editor()}
@@ -589,6 +661,8 @@ export const EditorWorkspace: Component<{ docId: string }> = props => {
                           onClose={() => setContextMenu(null)}
                           onRequestImage={openImagePicker}
                           onEditLink={openLinkDialog}
+                          onRequestEquation={openEquationDialog}
+                          onEditEquation={editSelectedEquation}
                           onError={(title, detail) => notify.error(title, detail)}
                         />
                       )}
@@ -652,6 +726,17 @@ export const EditorWorkspace: Component<{ docId: string }> = props => {
         onApply={(href, text) => applyLinkValue(href, text)}
         onRemove={removeLink}
       />
+      <Show when={equationDialog()} keyed>
+        {context => (
+          <EquationDialog
+            mode={context.mode}
+            initialLatex={context.latex}
+            initialDisplay={context.display}
+            onClose={() => setEquationDialog(null)}
+            onSubmit={submitEquation}
+          />
+        )}
+      </Show>
       <StatsDialog
         open={statsOpen()}
         stats={stats()}

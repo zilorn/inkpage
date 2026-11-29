@@ -34,6 +34,7 @@ import {
   Rows3,
   Scissors,
   SeparatorHorizontal,
+  Sigma,
   Split,
   Strikethrough,
   Table2,
@@ -94,6 +95,9 @@ function menuIcon(command: ContextMenuCommand): JSX.Element {
       return <ListTree size={14} />;
     case "insertDate":
       return <CalendarDays size={14} />;
+    case "insertEquation":
+    case "editEquation":
+      return <Sigma size={14} />;
     case "rowBefore":
       return <ArrowUp size={14} />;
     case "rowAfter":
@@ -114,6 +118,7 @@ function menuIcon(command: ContextMenuCommand): JSX.Element {
       return <Heading size={14} />;
     case "deleteTable":
     case "deleteImage":
+    case "deleteEquation":
       return <Trash2 size={14} />;
     default:
       return null;
@@ -127,6 +132,8 @@ export interface EditorContextMenuProps {
   onClose: () => void;
   onRequestImage: () => void;
   onEditLink: () => void;
+  onRequestEquation: () => void;
+  onEditEquation: () => void;
   onError: (title: string, detail?: string) => void;
 }
 
@@ -309,6 +316,8 @@ export const EditorContextMenu: Component<EditorContextMenuProps> = props => {
     void runContextMenuCommand(props.editor, state, item.id, {
       requestImage: props.onRequestImage,
       editLink: props.onEditLink,
+      requestEquation: props.onRequestEquation,
+      editEquation: props.onEditEquation,
       notifyError: props.onError,
     });
   };
