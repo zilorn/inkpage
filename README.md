@@ -9,6 +9,7 @@
 ## 功能
 
 - **工作区首页**：最近文档、全文搜索、文档统计、模板库、导入 Word、重命名/复制/删除/下载。
+- **侧栏文档菜单**：在侧边栏「最近文档」上右键（或点 ⋯）即可打开、重命名、创建副本、下载 `.docx` 与删除；工作区与编辑器共用同一套操作。
 - **文档编辑**：标题/正文/引用样式，字体、字号、颜色、高亮、粗斜体、下划线、删除线、上下标、对齐、缩进、行距、列表、查找替换、撤销重做。
 - **右键菜单**：在正文、表格、图片与链接上直接右键，完成剪切/复制/粘贴、常用格式、增删行列、合并拆分、插入表格（网格选尺寸）、图片、分页符与链接操作。
 - **页面能力**：A4/Letter/A3/Legal/B5/自定义纸张、横竖向、页边距、页眉页脚、首页不同、页码、分页符、Word 目录域。
@@ -35,11 +36,12 @@
 src/
   components/
     ui/          基础组件：Button、Modal、Popover、Field、Toast、Dialogs
-    workspace/   工作区：AppRail、TopBar、DocumentCard、TemplateCard、WorkspaceHome
+    workspace/   工作区：AppRail、TopBar、DocumentCard、DocumentContextMenu、
+                 DocumentActionDialogs、TemplateCard、WorkspaceHome
     editor/      编辑器：EditorWorkspace、Ribbon、PageCanvas、PreviewCanvas、
                  FindReplace、PageSetup、LinkDialog、TableToolbar、Stats
       ribbon/    各功能区选项卡与 Ribbon 控件
-  hooks/         会话、编辑器实例、文档库、预览、快捷键、主题
+  hooks/         会话、编辑器实例、文档库、文档操作、预览、快捷键、主题
   lib/           页面模型、编辑器扩展、导入/导出、DOCX 元数据、工具函数
   services/      文件导出服务
   stores/        文档库与主题状态
