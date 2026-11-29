@@ -43,6 +43,7 @@ description: Use when changing Inkpage's SolidStart workspace, Tiptap editor, DO
 - The word-extractor fallback is text-only. LibreOffice is optional and only improves `.doc`; never make the app fail when it is absent.
 - Seed the sample document once (`inkpage.seeded`). Do not reseed after the user deletes all docs.
 - A new SolidStart route in dev may need a dev-server restart before it appears.
+- `ui/Popover` portals its panel into `document.body` with fixed coordinates. Do not put the panel back inline: the top bar's `backdrop-filter` stacking context and the ribbon body's `overflow: hidden` hid the export and color menus. Raising `z-index` on `.editor-topbar`/`.ribbon` only trades one clipping bug for mobile-rail layering problems.
 - `docx` `ImageRun` requires a supported type; SVG/WebP must be rasterized first. Keep data-URL images modest.
 - The print path prints the rendered preview pages only; keep `print.css` hiding editor chrome.
 
