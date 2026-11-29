@@ -28,6 +28,7 @@ import { useDocumentSession } from "../../hooks/useDocumentSession";
 import { useEditorInstance } from "../../hooks/useEditorInstance";
 import { useEditorHotkeys } from "../../hooks/useEditorHotkeys";
 import { useTheme } from "../../hooks/useTheme";
+import { railWidth, sidebarCollapsed } from "../../stores/sidebar";
 import { getEditorUiState, applyLink, insertImageFile } from "../../lib/editor-actions";
 import type { EditorUiState } from "../../lib/editor-actions";
 import type { PageSettings, PreviewSnapshot, TabId, ViewMode } from "../../lib/types";
@@ -132,7 +133,7 @@ export const EditorWorkspace: Component<{ docId: string }> = props => {
   });
 
   function fitWidth() {
-    const rail = window.innerWidth > 1000 ? (focusMode() ? 0 : 252) : 0;
+    const rail = focusMode() ? 0 : railWidth(window.innerWidth);
     const available = Math.max(320, window.innerWidth - rail - 112);
     const pagePixels = mmToPx(page().width);
     setZoom(Math.max(0.5, Math.min(1, available / pagePixels)));
@@ -394,6 +395,7 @@ export const EditorWorkspace: Component<{ docId: string }> = props => {
       class="app-shell editor-shell"
       data-focus={focusMode() ? "true" : undefined}
       data-rail-open={railOpen() ? "true" : undefined}
+      data-rail-collapsed={sidebarCollapsed() ? "true" : undefined}
       data-mode={viewMode()}
     >
       <AppRail

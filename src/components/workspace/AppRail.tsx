@@ -6,6 +6,8 @@ import {
   LayoutGrid,
   LayoutTemplate,
   Moon,
+  PanelLeftClose,
+  PanelLeftOpen,
   Plus,
   Sun,
   Upload,
@@ -16,6 +18,7 @@ import {
 import type { DocRecord, ThemeMode } from "../../lib/types";
 import { formatBytes, formatRelativeTime } from "../../lib/utils";
 import { storageEstimate } from "../../lib/storage";
+import { sidebarCollapsed, toggleSidebar } from "../../stores/sidebar";
 import { IconButton } from "../ui/Button";
 
 export interface AppRailProps {
@@ -70,24 +73,35 @@ export const AppRail: Component<AppRailProps> = props => {
           </span>
           <span class="brand__beta">BETA</span>
         </A>
-        <Show when={props.onClose}>
-          <IconButton label="关闭侧栏" class="app-rail__close" onClick={props.onClose}>
-            <X size={17} />
+        <div class="app-rail__top-actions">
+          <IconButton
+            label={sidebarCollapsed() ? "展开侧栏" : "收起侧栏"}
+            class="app-rail__collapse"
+            onClick={toggleSidebar}
+          >
+            <Show when={sidebarCollapsed()} fallback={<PanelLeftClose size={16} />}>
+              <PanelLeftOpen size={16} />
+            </Show>
           </IconButton>
-        </Show>
+          <Show when={props.onClose}>
+            <IconButton label="关闭侧栏" class="app-rail__close" onClick={props.onClose}>
+              <X size={17} />
+            </IconButton>
+          </Show>
+        </div>
       </div>
 
       <div class="app-rail__actions">
-        <button type="button" class="rail-new" onClick={props.onNew}>
+        <button type="button" class="rail-new" onClick={props.onNew} title="新建文档">
           <span class="rail-new__icon">
             <Plus size={16} />
           </span>
-          <span>新建文档</span>
-          <span class="rail-new__hint">N</span>
+          <span class="rail-label">新建文档</span>
+          <span class="rail-new__hint rail-label">N</span>
         </button>
-        <button type="button" class="rail-import" onClick={props.onImport}>
+        <button type="button" class="rail-import" onClick={props.onImport} title="导入 Word">
           <Upload size={14} />
-          导入 Word
+          <span class="rail-label">导入 Word</span>
         </button>
       </div>
 
@@ -97,19 +111,21 @@ export const AppRail: Component<AppRailProps> = props => {
           class="rail-nav__item"
           data-active={props.activeNav === "workspace" ? "true" : undefined}
           onClick={props.onClose}
+          title="工作区"
         >
           <LayoutGrid size={15} />
-          <span>工作区</span>
+          <span class="rail-label">工作区</span>
         </A>
         <a
           href="/#templates"
           class="rail-nav__item"
           data-active={props.activeNav === "templates" ? "true" : undefined}
           onClick={props.onClose}
+          title="模板库"
         >
           <LayoutTemplate size={15} />
-          <span>模板库</span>
-          <span class="rail-nav__count">{3}</span>
+          <span class="rail-label">模板库</span>
+          <span class="rail-nav__count rail-label">{3}</span>
         </a>
       </nav>
 
@@ -165,13 +181,18 @@ export const AppRail: Component<AppRailProps> = props => {
       </div>
 
       <div class="rail-footer">
-        <button type="button" class="rail-theme" onClick={props.onToggleTheme}>
+        <button
+          type="button"
+          class="rail-theme"
+          onClick={props.onToggleTheme}
+          title={props.theme === "dark" ? "切换浅色" : "切换深色"}
+        >
           <span class="rail-theme__icon">
             <Show when={props.theme === "dark"} fallback={<Sun size={15} />}>
               <Moon size={15} />
             </Show>
           </span>
-          <span>{props.theme === "dark" ? "切换浅色" : "切换深色"}</span>
+          <span class="rail-label">{props.theme === "dark" ? "切换浅色" : "切换深色"}</span>
         </button>
         <div class="rail-profile">
           <span class="rail-profile__avatar">I</span>
