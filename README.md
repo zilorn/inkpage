@@ -4,7 +4,7 @@
 
 ![Inkpage 编辑器](docs/editor.png)
 
-一个以 SolidStart 2 + pnpm + TypeScript 构建的在线 Word 文档工作区。它提供工作区首页、文档管理、A4 页面编辑、格式排版、自动保存、Word 分页预览，以及 `.docx` 导入/导出与 `.doc` 兼容导入。
+一个以 pnpm workspace 管理、SolidStart 2 + TypeScript 构建的在线 Word 文档工作区。它提供工作区首页、文档管理、A4 页面编辑、格式排版、自动保存、Word 分页预览，以及 `.docx` 导入/导出与 `.doc` 兼容导入。
 
 ## 功能
 
@@ -19,7 +19,7 @@
 - **导出**：`.docx`（原生 OOXML）、`.doc`（Word 兼容 HTML，命名 .doc）、打印/导出 PDF。
 - **界面**：响应式工作区 + 编辑器、可折叠侧边栏、Ribbon、浅色/深色主题、专注模式、Toast 通知。
 
-## 技术栈与分层
+## 技术栈与仓库结构
 
 - **SolidStart 2 / Solid 1.9 兼容运行时、Vite 8、Nitro、TypeScript、pnpm**
 - **Tiptap 3 / ProseMirror**：编辑内核
@@ -30,24 +30,35 @@
 - **word-extractor**：服务端 `.doc` 文本回退
 - 界面使用原生 CSS 设计系统 + `lucide-solid`
 
-主要目录：
+仓库使用 pnpm workspace 管理，按职责拆成应用、逻辑、界面与渲染四层：
 
 ```
-src/
-  components/
-    ui/          基础组件：Button、Modal、Popover、Field、Toast、Dialogs
-    workspace/   工作区：AppRail、TopBar、DocumentCard、DocumentContextMenu、
-                 DocumentActionDialogs、TemplateCard、WorkspaceHome
-    editor/      编辑器：EditorWorkspace、Ribbon、PageCanvas、PreviewCanvas、
-                 FindReplace、PageSetup、LinkDialog、TableToolbar、Stats
-      ribbon/    各功能区选项卡与 Ribbon 控件
-  hooks/         会话、编辑器实例、文档库、文档操作、预览、快捷键、主题
-  lib/           页面模型、编辑器扩展、导入/导出、DOCX 元数据、工具函数
-  services/      文件导出服务
-  stores/        文档库与主题状态
-  routes/        `/` 工作区、`/doc/[id]` 编辑器、`/api/doc-convert`
-  styles/        设计令牌、基础、UI、工作区、编辑器、打印样式
+apps/
+  web/                     @inkpage/web · SolidStart 应用
+    src/routes/            `/` 工作区、`/doc/[id]` 编辑器、`/api/doc-convert`
+    src/components/        工作区与编辑器壳层：Rail、Ribbon、对话框、右键菜单
+    src/hooks/             会话、文档库、编辑器实例、快捷键、主题
+    src/stores/            文档库、主题、侧栏状态
+    src/styles/            基础、工作区、编辑器壳层与应用打印样式
+packages/
+  core/                    @inkpage/core · 文档模型与逻辑
+    src/types.ts           文档、页面与导入/导出类型
+    src/page.ts            纸张、边距、单位换算
+    src/docx-*.ts          DOCX 导入/导出与元数据解析
+    src/editor*.ts         Tiptap 扩展与编辑命令
+    src/context-menu.ts    右键菜单模型
+    src/storage.ts         IndexedDB 持久化
+    src/export.ts          浏览器下载封装
+  ui/                      @inkpage/ui · 设计系统
+    src/Button.tsx …       Button、Modal、Popover、Field、Toast、Dialogs
+    src/styles/            tokens.css 与 ui.css
+  doc-render/              @inkpage/doc-render · 文档渲染
+    src/PageCanvas.tsx     编辑态纸张画布
+    src/PreviewCanvas.tsx  Word 分页预览
+    src/styles/            纸张、预览与打印样式
 ```
+
+依赖方向：`apps/web` → `doc-render` → `ui` + `core`；`ui` 与 `core` 互不依赖。包内以 TypeScript 源码被 Vite 直接编译，无需先单独构建。
 
 ## 启动
 
@@ -62,8 +73,10 @@ pnpm dev
 ```bash
 pnpm typecheck
 pnpm build
-PORT=3000 node .output/server/index.mjs
+PORT=3000 pnpm start
 ```
+
+> 根目录脚本会转发到 `@inkpage/web`；只操作应用时也可使用 `pnpm --filter @inkpage/web <script>`。生产构建输出位于 `apps/web/.output`。
 
 > 当前为**客户端渲染的在线工作区**（`ssr: false`），API 路由由 Nitro 提供。这是为了让 IndexedDB 文档工作区、Tiptap 和 docx 预览保持一致的浏览器状态。
 
