@@ -25,12 +25,12 @@ import { DocumentCard, NewDocumentCard } from "./DocumentCard";
 import { TemplateCard } from "./TemplateCard";
 import { DOCUMENT_TEMPLATES, type DocumentTemplate } from "../../lib/demo";
 import { useDocumentLibrary } from "../../hooks/useDocumentLibrary";
+import { useDocumentActions } from "../../hooks/useDocumentActions";
 import { useTheme } from "../../hooks/useTheme";
 import { sidebarCollapsed } from "../../stores/sidebar";
 import { notify } from "../ui/Toast";
-import { ConfirmDialog, PromptDialog } from "../ui/Dialogs";
 import { Button, Spinner } from "../ui/Button";
-import { downloadDocx } from "../../services/export";
+import { DocumentActionDialogs } from "./DocumentActionDialogs";
 import {
   countWords,
   formatRelativeTime,
@@ -43,6 +43,7 @@ type Filter = "all" | "recent" | "word";
 
 export const WorkspaceHome: Component = () => {
   const library = useDocumentLibrary();
+  const actions = useDocumentActions();
   const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
 
@@ -51,8 +52,6 @@ export const WorkspaceHome: Component = () => {
   const [railOpen, setRailOpen] = createSignal(false);
   const [busy, setBusy] = createSignal<string | null>(null);
   const [dragActive, setDragActive] = createSignal(false);
-  const [renameTarget, setRenameTarget] = createSignal<DocRecord | null>(null);
-  const [deleteTarget, setDeleteTarget] = createSignal<DocRecord | null>(null);
 
   let fileInput: HTMLInputElement | undefined;
   let dragDepth = 0;
@@ -145,38 +144,10 @@ export const WorkspaceHome: Component = () => {
     }
   }
 
-  async function handleRename(value: string) {
-    const doc = renameTarget();
-    if (!doc) return;
-    await library.rename(doc, value);
-    setRenameTarget(null);
-    notify.success("已重命名", value);
-  }
-
-  async function handleDelete() {
-    const doc = deleteTarget();
-    if (!doc) return;
-    await library.remove(doc.id);
-    setDeleteTarget(null);
-    notify.success("文档已删除", doc.title);
-  }
-
-  async function handleDuplicate(doc: DocRecord) {
-    const copy = await library.duplicate(doc);
-    notify.success("已创建副本", copy.title);
-  }
-
   async function handleDownload(doc: DocRecord) {
     setBusy("正在生成 Word 文件…");
     try {
-      const fileName = await downloadDocx({
-        html: doc.html,
-        page: doc.page,
-        title: doc.title,
-      });
-      notify.success("已导出 Word 文档", fileName);
-    } catch {
-      notify.error("导出失败", "请稍后重试。");
+      await actions.download(doc);
     } finally {
       setBusy(null);
     }
@@ -218,6 +189,7 @@ export const WorkspaceHome: Component = () => {
         documents={library.documents()}
         activeNav="workspace"
         theme={theme()}
+        actions={actions}
         onNew={() => void handleNew()}
         onImport={openFilePicker}
         onToggleTheme={toggleTheme}
@@ -439,9 +411,9 @@ export const WorkspaceHome: Component = () => {
                         <DocumentCard
                           doc={doc}
                           onOpen={() => navigate(`/doc/${doc.id}`)}
-                          onRename={() => setRenameTarget(doc)}
-                          onDuplicate={() => void handleDuplicate(doc)}
-                          onDelete={() => setDeleteTarget(doc)}
+                          onRename={() => actions.requestRename(doc)}
+                          onDuplicate={() => void actions.duplicate(doc)}
+                          onDelete={() => actions.requestDelete(doc)}
                           onDownload={() => void handleDownload(doc)}
                         />
                       )}
@@ -519,24 +491,7 @@ export const WorkspaceHome: Component = () => {
         </div>
       </Show>
 
-      <PromptDialog
-        open={Boolean(renameTarget())}
-        title="重命名文档"
-        description="给这份文档一个更容易被找到的名字。"
-        label="文档标题"
-        initialValue={renameTarget()?.title || ""}
-        onClose={() => setRenameTarget(null)}
-        onSave={value => void handleRename(value)}
-      />
-      <ConfirmDialog
-        open={Boolean(deleteTarget())}
-        title="删除这份文档？"
-        description={`“${deleteTarget()?.title || ""}”将从工作区永久移除，此操作无法撤销。`}
-        confirmLabel="删除文档"
-        danger
-        onClose={() => setDeleteTarget(null)}
-        onConfirm={() => void handleDelete()}
-      />
+      <DocumentActionDialogs actions={actions} />
     </div>
   );
 };
