@@ -24,12 +24,15 @@ import { EditorContextMenu } from "./EditorContextMenu";
 import { StatsDialog } from "./StatsDialog";
 import { EditorError, EditorLoading } from "./EditorLoading";
 import { DocumentActionDialogs } from "../workspace/DocumentActionDialogs";
+import { DeckActionDialogs } from "../deck/DeckActionDialogs";
 import { useDocumentLibrary } from "../../hooks/useDocumentLibrary";
 import { useDocumentSession } from "../../hooks/useDocumentSession";
 import { useEditorInstance } from "../../hooks/useEditorInstance";
 import { useEditorHotkeys } from "../../hooks/useEditorHotkeys";
 import { useTheme } from "../../hooks/useTheme";
 import { useDocumentActions } from "../../hooks/useDocumentActions";
+import { useDeckLibrary } from "../../hooks/useDeckLibrary";
+import { useDeckActions } from "../../hooks/useDeckActions";
 import { railWidth, sidebarCollapsed } from "../../stores/sidebar";
 import { getEditorUiState, applyLink, insertImageFile } from "@inkpage/core";
 import type { EditorUiState } from "@inkpage/core";
@@ -87,6 +90,8 @@ export const EditorWorkspace: Component<{ docId: string }> = props => {
     initialHtml: session.initialHtml,
     onUpdate: editor => session.updateHtml(editor.getHTML()),
   });
+  const deckLibrary = useDeckLibrary();
+  const deckActions = useDeckActions();
   const actions = useDocumentActions({
     beforeDelete: async doc => {
       // Deleting the open document must stop autosave first, otherwise the
@@ -375,8 +380,19 @@ export const EditorWorkspace: Component<{ docId: string }> = props => {
     navigate(`/doc/${doc.id}`);
   }
 
-  async function importWordFile(file: File) {
+  async function importAnyFile(file: File) {
     try {
+      if (/\.(pptx|pptm)$/i.test(file.name)) {
+        const { deck, messages } = await deckLibrary.importFile(file);
+        setRailOpen(false);
+        navigate(`/deck/${deck.id}`);
+        const warning = messages.find(
+          message => message.includes("跳过") || message.includes("简化"),
+        );
+        if (warning) notify.warning("已导入，部分对象经过简化", warning);
+        else notify.success("PowerPoint 已导入", `${deck.title} · ${deck.slides.length} 页`);
+        return;
+      }
       const { doc, messages } = await library.importFile(file);
       setRailOpen(false);
       navigate(`/doc/${doc.id}`);
@@ -392,12 +408,18 @@ export const EditorWorkspace: Component<{ docId: string }> = props => {
     }
   }
 
+  async function createDeck() {
+    const next = await deckLibrary.createBlank();
+    setRailOpen(false);
+    navigate(`/deck/${next.id}`);
+  }
+
   function handleDrop(event: DragEvent) {
     const file = event.dataTransfer?.files?.[0];
     if (!file) return;
     event.preventDefault();
     if (file.type.startsWith("image/")) void insertImage(file);
-    else void importWordFile(file);
+    else void importAnyFile(file);
   }
 
   function onDragOver(event: DragEvent) {
@@ -417,11 +439,14 @@ export const EditorWorkspace: Component<{ docId: string }> = props => {
     >
       <AppRail
         documents={library.documents()}
+        decks={deckLibrary.decks()}
         activeDocId={props.docId}
         activeNav="editor"
         theme={theme()}
         actions={actions}
+        deckActions={deckActions}
         onNew={() => void createDocument()}
+        onNewDeck={() => void createDeck()}
         onImport={() => wordInput?.click()}
         onToggleTheme={toggleTheme}
         onClose={() => setRailOpen(false)}
@@ -626,11 +651,11 @@ export const EditorWorkspace: Component<{ docId: string }> = props => {
       <input
         ref={wordInput}
         type="file"
-        accept=".doc,.docx,.docm,.rtf"
+        accept=".doc,.docx,.docm,.rtf,.pptx,.pptm"
         class="sr-only"
         onChange={event => {
           const file = event.currentTarget.files?.[0];
-          if (file) void importWordFile(file);
+          if (file) void importAnyFile(file);
         }}
       />
 
@@ -660,6 +685,7 @@ export const EditorWorkspace: Component<{ docId: string }> = props => {
         onClose={() => setStatsOpen(false)}
       />
       <DocumentActionDialogs actions={actions} />
+      <DeckActionDialogs actions={deckActions} />
     </div>
   );
 };

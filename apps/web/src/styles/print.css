@@ -50,3 +50,25 @@
     size: auto;
   }
 }
+
+@media print {
+  .deck-toolbar,
+  .deck-editor,
+  .deck-preview-toolbar,
+  .deck-stage__meta,
+  .deck-rail,
+  .deck-presenter {
+    display: none !important;
+  }
+
+  .deck-main,
+  .deck-preview-wrap,
+  .deck-preview {
+    display: block !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+}
