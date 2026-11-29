@@ -1794,6 +1794,16 @@
     background: var(--accent-soft);
   }
 
+  .app-shell[data-rail-collapsed="true"] .rail-doc__link {
+    justify-content: center;
+    gap: 0;
+  }
+
+  /* No room in the icon rail: right-click and Shift+F10 stay available. */
+  .app-shell[data-rail-collapsed="true"] .rail-doc__more {
+    display: none;
+  }
+
   .app-shell[data-rail-collapsed="true"] .rail-theme {
     justify-content: center;
     padding: 0;
