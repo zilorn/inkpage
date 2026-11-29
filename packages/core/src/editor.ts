@@ -11,6 +11,7 @@ import { TextStyleKit } from "@tiptap/extension-text-style";
 import StarterKit from "@tiptap/starter-kit";
 import { search } from "prosemirror-search";
 import { Editor } from "@tiptap/core";
+import { EquationBlock, EquationInline } from "./equation-editor";
 
 export const FONT_OPTIONS = [
   { label: "Aptos", value: "Aptos" },
@@ -272,6 +273,8 @@ export function buildExtensions() {
     CharacterCount,
     BlockFormatting,
     SearchHighlight,
+    EquationInline,
+    EquationBlock,
     InkPageBreak,
     InkTableOfContents,
   ];
