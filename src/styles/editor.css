@@ -583,6 +583,132 @@
   font-size: 8px;
 }
 
+/* ——— Editor context menu ——— */
+.ctx-menu {
+  position: fixed;
+  z-index: 620;
+  min-width: 224px;
+  max-width: min(304px, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+  outline: none;
+  animation: pop-in 0.12s ease-out;
+}
+
+.ctx-menu__label {
+  padding: 6px 9px 3px;
+  color: var(--faint);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ctx-menu__item {
+  display: flex;
+  width: 100%;
+  height: 29px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 9px;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 12px;
+  text-align: left;
+  transition: background-color 0.12s ease;
+}
+
+.ctx-menu__item:hover:not(:disabled),
+.ctx-menu__item:focus-visible:not(:disabled) {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.ctx-menu__item:focus-visible {
+  outline: none;
+}
+
+.ctx-menu__item:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.ctx-menu__item[data-active="true"] {
+  color: var(--accent);
+}
+
+.ctx-menu__item[data-active="true"] .ctx-menu__icon {
+  color: var(--accent);
+}
+
+.ctx-menu__item[data-danger="true"] {
+  color: var(--danger);
+}
+
+.ctx-menu__item[data-danger="true"] .ctx-menu__icon {
+  color: var(--danger);
+}
+
+.ctx-menu__item[data-danger="true"]:hover:not(:disabled) {
+  background: var(--danger-soft);
+}
+
+.ctx-menu__icon {
+  display: inline-flex;
+  flex: 0 0 16px;
+  justify-content: center;
+  color: var(--muted);
+}
+
+.ctx-menu__text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ctx-menu__hint {
+  color: var(--faint);
+  font-size: 10px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.ctx-menu__chevron {
+  display: inline-flex;
+  color: var(--faint);
+  transition: transform 0.15s ease;
+}
+
+.ctx-menu__chevron[data-open="true"] {
+  transform: rotate(180deg);
+}
+
+.ctx-menu__separator {
+  height: 1px;
+  margin: 5px 7px;
+  background: var(--line);
+}
+
+.ctx-menu__grid {
+  padding: 2px 4px 4px;
+}
+
+.ctx-menu__grid .table-picker {
+  padding: 3px 2px 2px;
+}
+
+.ctx-menu__grid .table-picker__hint {
+  padding-bottom: 0;
+}
+
 /* ——— Editor body & page ——— */
 .editor-body {
   position: relative;

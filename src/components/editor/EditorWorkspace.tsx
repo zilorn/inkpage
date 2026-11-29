@@ -20,6 +20,7 @@ import { FindReplacePanel } from "./FindReplacePanel";
 import { PageSetupDialog } from "./PageSetupDialog";
 import { LinkDialog } from "./LinkDialog";
 import { TableToolbar } from "./TableToolbar";
+import { EditorContextMenu } from "./EditorContextMenu";
 import { StatsDialog } from "./StatsDialog";
 import { EditorError, EditorLoading } from "./EditorLoading";
 import { useDocumentLibrary } from "../../hooks/useDocumentLibrary";
@@ -97,6 +98,7 @@ export const EditorWorkspace: Component<{ docId: string }> = props => {
   const [printPending, setPrintPending] = createSignal(false);
   const [exporting, setExporting] = createSignal(false);
   const [linkContext, setLinkContext] = createSignal({ text: "", href: null as string | null });
+  const [contextMenu, setContextMenu] = createSignal<{ x: number; y: number } | null>(null);
 
   let imageInput: HTMLInputElement | undefined;
   let wordInput: HTMLInputElement | undefined;
@@ -139,6 +141,7 @@ export const EditorWorkspace: Component<{ docId: string }> = props => {
   function openPreview(forPrint = false) {
     const doc = session.doc();
     if (!doc) return;
+    setContextMenu(null);
     setFindOpen(false);
     setPrintPending(forPrint);
     setSnapshot({
@@ -213,6 +216,10 @@ export const EditorWorkspace: Component<{ docId: string }> = props => {
   }
 
   function handleEscape() {
+    if (contextMenu()) {
+      setContextMenu(null);
+      return;
+    }
     if (findOpen()) {
       setFindOpen(false);
       return;
@@ -247,10 +254,12 @@ export const EditorWorkspace: Component<{ docId: string }> = props => {
     download: () => void handleExportDocx(),
     print: requestPrint,
     find: () => {
+      setContextMenu(null);
       setFindReplaceMode(false);
       setFindOpen(true);
     },
     replace: () => {
+      setContextMenu(null);
       setFindReplaceMode(true);
       setFindOpen(true);
     },
@@ -283,6 +292,38 @@ export const EditorWorkspace: Component<{ docId: string }> = props => {
     const text = from === to ? "" : editor.state.doc.textBetween(from, to, " ");
     setLinkContext({ text, href: editor.getAttributes("link").href || null });
     setLinkOpen(true);
+  }
+
+  function handleEditorContextMenu(event: MouseEvent) {
+    const editor = editorApi.editor();
+    if (!editor) return;
+    event.preventDefault();
+    event.stopPropagation();
+
+    const target = event.target instanceof Element ? event.target : null;
+    const image = target?.closest("img");
+    let placed = false;
+
+    if (image) {
+      try {
+        editor.commands.setNodeSelection(editor.view.posAtDOM(image, 0));
+        placed = true;
+      } catch {
+        placed = false;
+      }
+    }
+
+    if (!placed) {
+      const coords = editor.view.posAtCoords({ left: event.clientX, top: event.clientY });
+      if (coords) {
+        const { from, to } = editor.state.selection;
+        const insideSelection = from !== to && coords.pos >= from && coords.pos <= to;
+        if (!insideSelection) editor.commands.setTextSelection(coords.pos);
+      }
+    }
+
+    editorApi.refresh();
+    setContextMenu({ x: event.clientX, y: event.clientY });
   }
 
   function applyLinkValue(href: string, text: string) {
@@ -471,7 +512,11 @@ export const EditorWorkspace: Component<{ docId: string }> = props => {
                   <div class="editor-stage-wrap" data-mode={viewMode()}>
                     <div class="editor-edit-layer">
                       <PageCanvas page={page()} zoom={zoom()}>
-                        <div class="editor-host" ref={editorApi.mount} />
+                        <div
+                          class="editor-host"
+                          ref={editorApi.mount}
+                          onContextMenu={handleEditorContextMenu}
+                        />
                       </PageCanvas>
                     </div>
                     <Show when={viewMode() === "preview" ? snapshot() : null}>
@@ -512,6 +557,24 @@ export const EditorWorkspace: Component<{ docId: string }> = props => {
                     </button>
                   </Show>
                 </div>
+
+                <Show when={viewMode() === "edit" ? contextMenu() : null}>
+                  {point => (
+                    <Show when={editorApi.editor()}>
+                      {editor => (
+                        <EditorContextMenu
+                          editor={editor()}
+                          x={point().x}
+                          y={point().y}
+                          onClose={() => setContextMenu(null)}
+                          onRequestImage={openImagePicker}
+                          onEditLink={openLinkDialog}
+                          onError={(title, detail) => notify.error(title, detail)}
+                        />
+                      )}
+                    </Show>
+                  )}
+                </Show>
 
                 <StatusBar
                   stats={stats()}
