@@ -20,6 +20,7 @@ export function useDocumentSession(docId: string) {
   let saveTimer: number | undefined;
   let savePromise: Promise<void> | null = null;
   let disposed = false;
+  let blocked = false;
 
   onMount(() => {
     void load(docId);
@@ -36,7 +37,8 @@ export function useDocumentSession(docId: string) {
       window.removeEventListener("pagehide", onPageHide);
       document.removeEventListener("visibilitychange", onVisibility);
       if (saveTimer !== undefined) window.clearTimeout(saveTimer);
-      if (version > savedVersion) void saveNow();
+      // A deleted document must not be written back on unmount.
+      if (!blocked && version > savedVersion) void saveNow();
       disposed = true;
     });
   });
@@ -72,6 +74,7 @@ export function useDocumentSession(docId: string) {
   }
 
   function scheduleSave(delay = 900) {
+    if (blocked) return;
     if (saveTimer !== undefined) window.clearTimeout(saveTimer);
     setSaveStatus("unsaved");
     saveTimer = window.setTimeout(() => {
@@ -104,6 +107,7 @@ export function useDocumentSession(docId: string) {
   }
 
   async function saveNow() {
+    if (blocked) return;
     const current = doc();
     if (!current) return;
     if (savePromise) return savePromise;
@@ -150,6 +154,25 @@ export function useDocumentSession(docId: string) {
     await savePromise;
   }
 
+  /**
+   * Freezes the autosave loop (clearing pending edits) and waits for an
+   * in-flight save, so a caller can delete the record without it resurfacing.
+   */
+  async function stopSaving() {
+    blocked = true;
+    if (saveTimer !== undefined) {
+      window.clearTimeout(saveTimer);
+      saveTimer = undefined;
+    }
+    if (savePromise) {
+      try {
+        await savePromise;
+      } catch {
+        // The in-flight save reports its own error state.
+      }
+    }
+  }
+
   return {
     doc,
     loading,
@@ -161,6 +184,7 @@ export function useDocumentSession(docId: string) {
     updateTitle,
     updatePage,
     saveNow,
+    stopSaving,
     reload: () => load(docId),
     initialHtml: () => doc()?.html || "",
   };

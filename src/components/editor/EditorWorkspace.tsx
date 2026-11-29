@@ -23,11 +23,13 @@ import { TableToolbar } from "./TableToolbar";
 import { EditorContextMenu } from "./EditorContextMenu";
 import { StatsDialog } from "./StatsDialog";
 import { EditorError, EditorLoading } from "./EditorLoading";
+import { DocumentActionDialogs } from "../workspace/DocumentActionDialogs";
 import { useDocumentLibrary } from "../../hooks/useDocumentLibrary";
 import { useDocumentSession } from "../../hooks/useDocumentSession";
 import { useEditorInstance } from "../../hooks/useEditorInstance";
 import { useEditorHotkeys } from "../../hooks/useEditorHotkeys";
 import { useTheme } from "../../hooks/useTheme";
+import { useDocumentActions } from "../../hooks/useDocumentActions";
 import { railWidth, sidebarCollapsed } from "../../stores/sidebar";
 import { getEditorUiState, applyLink, insertImageFile } from "../../lib/editor-actions";
 import type { EditorUiState } from "../../lib/editor-actions";
@@ -82,6 +84,19 @@ export const EditorWorkspace: Component<{ docId: string }> = props => {
   const editorApi = useEditorInstance({
     initialHtml: session.initialHtml,
     onUpdate: editor => session.updateHtml(editor.getHTML()),
+  });
+  const actions = useDocumentActions({
+    beforeDelete: async doc => {
+      // Deleting the open document must stop autosave first, otherwise the
+      // route cleanup writes the record back into IndexedDB.
+      if (doc.id === props.docId) await session.stopSaving();
+    },
+    onDeleted: doc => {
+      if (doc.id === props.docId) navigate("/");
+    },
+    onRenamed: doc => {
+      if (doc.id === props.docId) session.updateTitle(doc.title);
+    },
   });
 
   const [viewMode, setViewMode] = createSignal<ViewMode>("edit");
@@ -403,6 +418,7 @@ export const EditorWorkspace: Component<{ docId: string }> = props => {
         activeDocId={props.docId}
         activeNav="editor"
         theme={theme()}
+        actions={actions}
         onNew={() => void createDocument()}
         onImport={() => wordInput?.click()}
         onToggleTheme={toggleTheme}
@@ -641,6 +657,7 @@ export const EditorWorkspace: Component<{ docId: string }> = props => {
         title={session.doc()?.title || "无标题文档"}
         onClose={() => setStatsOpen(false)}
       />
+      <DocumentActionDialogs actions={actions} />
     </div>
   );
 };
