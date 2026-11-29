@@ -4,6 +4,7 @@ import { IconButton } from "../../ui/Button";
 import { Popover } from "../../ui/Popover";
 import { insertTable } from "../../../lib/editor-actions";
 import type { Editor } from "@tiptap/core";
+import { TableSizeGrid } from "../TableSizeGrid";
 
 export const RibbonGroup: Component<{ label: string; children: JSX.Element; wide?: boolean }> = props => (
   <div class="ribbon-group" data-wide={props.wide ? "true" : undefined}>
@@ -159,8 +160,6 @@ export const ColorMenu: Component<{
 };
 
 export const TableGridPicker: Component<{ editor: Editor }> = props => {
-  const [hover, setHover] = createSignal({ rows: 3, cols: 3 });
-
   return (
     <Popover
       align="start"
@@ -174,37 +173,12 @@ export const TableGridPicker: Component<{ editor: Editor }> = props => {
       )}
     >
       {close => (
-        <div class="table-picker">
-          <div class="table-picker__head">
-            插入 {hover().rows} × {hover().cols} 表格
-          </div>
-          <div class="table-picker__grid">
-            <For each={Array.from({ length: 8 }, (_, index) => index)}>
-              {row => (
-                <div class="table-picker__row">
-                  <For each={Array.from({ length: 8 }, (_, index) => index)}>
-                    {col => (
-                      <button
-                        type="button"
-                        class="table-picker__cell"
-                        data-active={
-                          row < hover().rows && col < hover().cols ? "true" : undefined
-                        }
-                        aria-label={`${row + 1} 行 ${col + 1} 列`}
-                        onMouseEnter={() => setHover({ rows: row + 1, cols: col + 1 })}
-                        onClick={() => {
-                          insertTable(props.editor, hover().rows, hover().cols);
-                          close();
-                        }}
-                      />
-                    )}
-                  </For>
-                </div>
-              )}
-            </For>
-          </div>
-          <p class="table-picker__hint">带表头的表格 · 可随时增删行列</p>
-        </div>
+        <TableSizeGrid
+          onPick={(rows, cols) => {
+            insertTable(props.editor, rows, cols);
+            close();
+          }}
+        />
       )}
     </Popover>
   );
