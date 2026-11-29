@@ -190,8 +190,7 @@
 }
 
 .ui-popover__panel {
-  position: absolute;
-  top: calc(100% + 7px);
+  position: fixed;
   z-index: 600;
   min-width: 188px;
   max-width: min(360px, calc(100vw - 24px));
@@ -203,18 +202,9 @@
   animation: pop-in 0.14s ease-out;
 }
 
-.ui-popover__panel--start {
-  left: 0;
-}
-
-.ui-popover__panel--end {
-  right: 0;
-}
-
-.ui-popover__panel--center {
-  left: 50%;
-  transform: translateX(-50%);
-}
+/* Alignment is computed in Popover.tsx: the panel is portalled to <body> and
+   positioned with fixed coordinates so ancestor clipping and stacking
+   contexts cannot hide it. */
 
 @keyframes pop-in {
   from {

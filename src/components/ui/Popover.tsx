@@ -1,11 +1,13 @@
 import {
   Show,
+  createEffect,
   createSignal,
   onCleanup,
   onMount,
   type Component,
   type JSX,
 } from "solid-js";
+import { Portal } from "solid-js/web";
 import { ChevronRight } from "lucide-solid";
 
 export interface PopoverProps {
@@ -17,16 +19,69 @@ export interface PopoverProps {
   title?: string;
 }
 
+const ANCHOR_GAP = 7;
+const VIEWPORT_MARGIN = 8;
+
+/**
+ * The panel is rendered into `document.body` with fixed positioning. Ancestors
+ * that clip (`overflow: hidden` on the ribbon body / workspace scroll) or that
+ * paint above each other (the top bar's `backdrop-filter` stacking context)
+ * would otherwise swallow the menu.
+ */
 export const Popover: Component<PopoverProps> = props => {
   const [open, setOpen] = createSignal(false);
+  const [position, setPosition] = createSignal<{ top: number; left: number } | null>(null);
   let root: HTMLDivElement | undefined;
+  let panel: HTMLDivElement | undefined;
 
   const close = () => setOpen(false);
+
+  const place = () => {
+    if (!root || !panel) return;
+    const anchor = root.getBoundingClientRect();
+    const width = panel.offsetWidth;
+    const height = panel.offsetHeight;
+
+    const roomBelow = window.innerHeight - anchor.bottom - ANCHOR_GAP;
+    const roomAbove = anchor.top - ANCHOR_GAP;
+    let top = anchor.bottom + ANCHOR_GAP;
+    if (height > roomBelow && roomAbove > roomBelow) top = anchor.top - ANCHOR_GAP - height;
+    top = Math.max(
+      VIEWPORT_MARGIN,
+      Math.min(top, window.innerHeight - height - VIEWPORT_MARGIN),
+    );
+
+    let left = anchor.left;
+    if (props.align === "end") left = anchor.right - width;
+    else if (props.align === "center") left = anchor.left + (anchor.width - width) / 2;
+    left = Math.max(
+      VIEWPORT_MARGIN,
+      Math.min(left, window.innerWidth - width - VIEWPORT_MARGIN),
+    );
+
+    setPosition({ top, left });
+  };
+
+  const schedulePlace = () => {
+    if (panel) place();
+    else requestAnimationFrame(() => place());
+  };
+
+  createEffect(() => {
+    if (!open()) {
+      setPosition(null);
+      return;
+    }
+    schedulePlace();
+  });
 
   onMount(() => {
     const onPointerDown = (event: PointerEvent) => {
       if (!open()) return;
-      if (root && !root.contains(event.target as Node)) close();
+      const target = event.target as Node | null;
+      if (!target) return;
+      if (root?.contains(target) || panel?.contains(target)) return;
+      close();
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if (open() && event.key === "Escape") {
@@ -34,11 +89,19 @@ export const Popover: Component<PopoverProps> = props => {
         close();
       }
     };
+    const onViewportChange = () => {
+      if (open()) place();
+    };
     document.addEventListener("pointerdown", onPointerDown, true);
     document.addEventListener("keydown", onKeyDown);
+    // Keep the fixed panel glued to its trigger while any scroll container moves.
+    document.addEventListener("scroll", onViewportChange, true);
+    window.addEventListener("resize", onViewportChange);
     onCleanup(() => {
       document.removeEventListener("pointerdown", onPointerDown, true);
       document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("scroll", onViewportChange, true);
+      window.removeEventListener("resize", onViewportChange);
     });
   });
 
@@ -48,15 +111,21 @@ export const Popover: Component<PopoverProps> = props => {
         {props.trigger(open())}
       </div>
       <Show when={open()}>
-        <div
-          class={`ui-popover__panel ui-popover__panel--${props.align || "start"} ${
-            props.panelClass || ""
-          }`}
-          role="dialog"
-          aria-label={props.title}
-        >
-          {props.children(close)}
-        </div>
+        <Portal mount={document.body}>
+          <div
+            ref={panel}
+            class={`ui-popover__panel ${props.panelClass || ""}`}
+            style={{
+              top: `${position()?.top ?? 0}px`,
+              left: `${position()?.left ?? 0}px`,
+              visibility: position() ? "visible" : "hidden",
+            }}
+            role="dialog"
+            aria-label={props.title}
+          >
+            {props.children(close)}
+          </div>
+        </Portal>
       </Show>
     </div>
   );
