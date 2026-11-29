@@ -1,0 +1,3 @@
+/* Document paper sheet, Word pagination preview and preview print rules. */
+@import "./render.css";
+@import "./print.css";

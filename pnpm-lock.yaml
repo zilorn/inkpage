@@ -7,10 +7,28 @@ settings:
 importers:
 
   .:
+    devDependencies:
+      '@types/node':
+        specifier: ^24.19.4
+        version: 24.19.4
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
+  apps/web:
     dependencies:
       '@fontsource-variable/manrope':
         specifier: ^5.3.0
         version: 5.3.0
+      '@inkpage/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@inkpage/doc-render':
+        specifier: workspace:*
+        version: link:../../packages/doc-render
+      '@inkpage/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
       '@solidjs/meta':
         specifier: ^0.29.4
         version: 0.29.4(solid-js@1.9.14)
@@ -23,66 +41,9 @@ importers:
       '@tiptap/core':
         specifier: 3.35.1
         version: 3.35.1(@tiptap/pm@3.35.1)
-      '@tiptap/extension-character-count':
-        specifier: 3.35.1
-        version: 3.35.1(@tiptap/extensions@3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))(@tiptap/pm@3.35.1))
-      '@tiptap/extension-color':
-        specifier: 3.35.1
-        version: 3.35.1(@tiptap/extension-text-style@3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1)))
-      '@tiptap/extension-font-family':
-        specifier: 3.35.1
-        version: 3.35.1(@tiptap/extension-text-style@3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1)))
-      '@tiptap/extension-highlight':
-        specifier: 3.35.1
-        version: 3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))
-      '@tiptap/extension-image':
-        specifier: 3.35.1
-        version: 3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))
-      '@tiptap/extension-link':
-        specifier: 3.35.1
-        version: 3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))(@tiptap/pm@3.35.1)
-      '@tiptap/extension-placeholder':
-        specifier: 3.35.1
-        version: 3.35.1(@tiptap/extensions@3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))(@tiptap/pm@3.35.1))
-      '@tiptap/extension-subscript':
-        specifier: 3.35.1
-        version: 3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))(@tiptap/pm@3.35.1)
-      '@tiptap/extension-superscript':
-        specifier: 3.35.1
-        version: 3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))(@tiptap/pm@3.35.1)
-      '@tiptap/extension-table':
-        specifier: 3.35.1
-        version: 3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))(@tiptap/pm@3.35.1)
-      '@tiptap/extension-text-align':
-        specifier: 3.35.1
-        version: 3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))
-      '@tiptap/extension-text-style':
-        specifier: 3.35.1
-        version: 3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))
-      '@tiptap/extension-underline':
-        specifier: 3.35.1
-        version: 3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))
-      '@tiptap/pm':
-        specifier: 3.35.1
-        version: 3.35.1
-      '@tiptap/starter-kit':
-        specifier: 3.35.1
-        version: 3.35.1
-      docx:
-        specifier: 9.16.1
-        version: 9.16.1
-      docx-preview:
-        specifier: 0.4.1
-        version: 0.4.1
-      jszip:
-        specifier: 3.10.2
-        version: 3.10.2
       lucide-solid:
         specifier: ^1.82.0
         version: 1.82.0(solid-js@1.9.14)
-      mammoth:
-        specifier: 1.13.0
-        version: 1.13.0
       nitro:
         specifier: ^3.0.260610-beta
         version: 3.0.260610-beta(vite@8.1.4(@types/node@24.19.4))
@@ -102,9 +63,87 @@ importers:
       '@types/node':
         specifier: ^24.19.4
         version: 24.19.4
-      typescript:
-        specifier: 5.9.3
-        version: 5.9.3
+      docx-preview:
+        specifier: 0.4.1
+        version: 0.4.1
+      jszip:
+        specifier: 3.10.2
+        version: 3.10.2
+
+  packages/core:
+    dependencies:
+      '@tiptap/core':
+        specifier: 3.35.1
+        version: 3.35.1(@tiptap/pm@3.35.1)
+      '@tiptap/extension-character-count':
+        specifier: 3.35.1
+        version: 3.35.1(@tiptap/extensions@3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))(@tiptap/pm@3.35.1))
+      '@tiptap/extension-highlight':
+        specifier: 3.35.1
+        version: 3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))
+      '@tiptap/extension-image':
+        specifier: 3.35.1
+        version: 3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))
+      '@tiptap/extension-placeholder':
+        specifier: 3.35.1
+        version: 3.35.1(@tiptap/extensions@3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))(@tiptap/pm@3.35.1))
+      '@tiptap/extension-subscript':
+        specifier: 3.35.1
+        version: 3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))(@tiptap/pm@3.35.1)
+      '@tiptap/extension-superscript':
+        specifier: 3.35.1
+        version: 3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))(@tiptap/pm@3.35.1)
+      '@tiptap/extension-table':
+        specifier: 3.35.1
+        version: 3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))(@tiptap/pm@3.35.1)
+      '@tiptap/extension-text-align':
+        specifier: 3.35.1
+        version: 3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))
+      '@tiptap/extension-text-style':
+        specifier: 3.35.1
+        version: 3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))
+      '@tiptap/starter-kit':
+        specifier: 3.35.1
+        version: 3.35.1
+      docx:
+        specifier: 9.16.1
+        version: 9.16.1
+      jszip:
+        specifier: 3.10.2
+        version: 3.10.2
+      mammoth:
+        specifier: 1.13.0
+        version: 1.13.0
+      prosemirror-search:
+        specifier: 1.1.1
+        version: 1.1.1
+
+  packages/doc-render:
+    dependencies:
+      '@inkpage/core':
+        specifier: workspace:*
+        version: link:../core
+      '@inkpage/ui':
+        specifier: workspace:*
+        version: link:../ui
+      docx-preview:
+        specifier: 0.4.1
+        version: 0.4.1
+      lucide-solid:
+        specifier: ^1.82.0
+        version: 1.82.0(solid-js@1.9.14)
+      solid-js:
+        specifier: ^1.9.14
+        version: 1.9.14
+
+  packages/ui:
+    dependencies:
+      lucide-solid:
+        specifier: ^1.82.0
+        version: 1.82.0(solid-js@1.9.14)
+      solid-js:
+        specifier: ^1.9.14
+        version: 1.9.14
 
 packages:
 
@@ -658,11 +697,6 @@ packages:
     peerDependencies:
       '@tiptap/core': 3.35.1
 
-  '@tiptap/extension-color@3.35.1':
-    resolution: {integrity: sha512-+dkGJVxkpCrFKmB+fgVHRK8Ev9ZeiGNJd1z+EuwrT9q+rpHDtAP8Djxz3H4q1Ct2DHNJemc1zBGeZFTzvqsPww==}
-    peerDependencies:
-      '@tiptap/extension-text-style': 3.35.1
-
   '@tiptap/extension-document@3.35.1':
     resolution: {integrity: sha512-pIhcGJ4o/L7VNdnDzoFD8YWFp0kMwRvpzBy82LF/GRoFC2GP3iGwHzDxVX6jyBSVSkCg0YaH6cOWPMxmsQg2zw==}
     peerDependencies:
@@ -672,11 +706,6 @@ packages:
     resolution: {integrity: sha512-Z05w1ZlfQHZGQnBmmSiL5Ar+PASD0ab9h9e10PpWKBHRmcVjrWVkeOiQvyBDxXra1EMllHb2kXKGMK7MNsbZ5g==}
     peerDependencies:
       '@tiptap/extensions': 3.35.1
-
-  '@tiptap/extension-font-family@3.35.1':
-    resolution: {integrity: sha512-fi90VmmW5X9NlvTWN0gU7RL6ytsMaQyz4TwTnoopngygN6p6vV8xLQDGG3nOdU9PqPNUU2Vf9HhQXVs4G0Ir1A==}
-    peerDependencies:
-      '@tiptap/extension-text-style': 3.35.1
 
   '@tiptap/extension-gapcursor@3.35.1':
     resolution: {integrity: sha512-eICdkT8CIvloMcwUQ9pnC5Vgw2ux4E46coH8uWuhvpL03ag2t1soxN+qaacM/X5ZBhGM2yVgYLW1FWfFjztTxA==}
@@ -2239,10 +2268,6 @@ snapshots:
     dependencies:
       '@tiptap/core': 3.35.1(@tiptap/pm@3.35.1)
 
-  '@tiptap/extension-color@3.35.1(@tiptap/extension-text-style@3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1)))':
-    dependencies:
-      '@tiptap/extension-text-style': 3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))
-
   '@tiptap/extension-document@3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))':
     dependencies:
       '@tiptap/core': 3.35.1(@tiptap/pm@3.35.1)
@@ -2250,10 +2275,6 @@ snapshots:
   '@tiptap/extension-dropcursor@3.35.1(@tiptap/extensions@3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))(@tiptap/pm@3.35.1))':
     dependencies:
       '@tiptap/extensions': 3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))(@tiptap/pm@3.35.1)
-
-  '@tiptap/extension-font-family@3.35.1(@tiptap/extension-text-style@3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1)))':
-    dependencies:
-      '@tiptap/extension-text-style': 3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))
 
   '@tiptap/extension-gapcursor@3.35.1(@tiptap/extensions@3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))(@tiptap/pm@3.35.1))':
     dependencies:

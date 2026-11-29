@@ -1,0 +1,52 @@
+/* Printing renders the paginated preview pages only. */
+@media print {
+  .preview-wrap,
+  .preview-stage {
+    display: block !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+
+  .preview-toolbar,
+  .preview-loading,
+  .preview-error {
+    display: none !important;
+  }
+
+  .preview-zoom {
+    width: auto !important;
+    zoom: 1 !important;
+  }
+
+  .preview-pages {
+    min-height: 0 !important;
+    padding: 0 !important;
+  }
+
+  .preview-pages .docx-wrapper {
+    display: block !important;
+    gap: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+
+  .preview-pages .docx-wrapper > section.docx {
+    margin: 0 !important;
+    border: 0 !important;
+    background: #fff !important;
+    color: #20261f !important;
+    box-shadow: none !important;
+    break-after: page;
+    page-break-after: always;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .preview-pages .docx-wrapper > section.docx:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+}

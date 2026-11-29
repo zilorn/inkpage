@@ -1,0 +1,361 @@
+/* Paper sheet rendered by PageCanvas. */
+
+.editor-stage {
+  position: relative;
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+  align-items: center;
+  padding: 30px 24px 60px;
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--ink) 5%, transparent) 0.6px,
+    transparent 0.6px
+  );
+  background-size: 17px 17px;
+}
+
+.page-zoom {
+  width: var(--page-width);
+  flex: 0 0 auto;
+  zoom: var(--zoom);
+}
+
+.doc-page {
+  position: relative;
+  display: flex;
+  width: var(--page-width);
+  min-height: var(--page-height);
+  flex-direction: column;
+  padding: var(--margin-top) var(--margin-right) var(--margin-bottom) var(--margin-left);
+  border: 1px solid var(--page-border);
+  border-radius: 1px;
+  background: var(--paper);
+  color: var(--paper-ink);
+  font-family: var(--doc-font), var(--font-doc);
+  font-size: var(--doc-font-size);
+  box-shadow: var(--shadow-page);
+  transition:
+    background-color 0.22s ease,
+    color 0.22s ease;
+}
+
+.doc-page::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--gold) 25%, transparent), transparent);
+  content: "";
+  pointer-events: none;
+}
+
+.doc-page__header {
+  position: absolute;
+  top: var(--header-distance);
+  right: var(--margin-right);
+  left: var(--margin-left);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--paper-line);
+  color: var(--paper-muted);
+  font-family: var(--font-doc);
+  font-size: 8pt;
+  letter-spacing: 0.02em;
+}
+
+.doc-page__header i {
+  display: none;
+}
+
+.doc-page__footer {
+  position: absolute;
+  right: var(--margin-right);
+  bottom: var(--footer-distance);
+  left: var(--margin-left);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding-top: 7px;
+  border-top: 1px solid var(--paper-line);
+  color: var(--paper-muted);
+  font-family: var(--font-doc);
+  font-size: 7.5pt;
+}
+
+.doc-page__footer i {
+  color: var(--paper-line);
+  font-style: normal;
+}
+
+.doc-page__content {
+  min-height: calc(var(--page-height) - var(--margin-top) - var(--margin-bottom));
+  flex: 1;
+}
+
+.doc-page__corner {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 26px;
+  height: 26px;
+  background: linear-gradient(315deg, color-mix(in srgb, var(--ink) 3%, transparent) 50%, transparent 50%);
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.editor-stage__label {
+  margin-top: 14px;
+  color: color-mix(in srgb, var(--muted) 75%, transparent);
+  font-size: 8px;
+  letter-spacing: 0.04em;
+}
+
+
+
+/* Paginated Word preview rendered by docx-preview. */
+
+.preview-toolbar {
+  display: flex;
+  height: 49px;
+  flex: 0 0 49px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 18px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-glass);
+  backdrop-filter: blur(16px);
+}
+
+.preview-toolbar__left {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 9px;
+}
+
+.preview-toolbar__icon {
+  display: flex;
+  width: 27px;
+  height: 27px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.preview-toolbar__left strong {
+  display: block;
+  color: var(--ink-2);
+  font-size: 10.5px;
+  font-weight: 640;
+}
+
+.preview-toolbar__left p {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 1px;
+  color: var(--faint);
+  font-size: 7.5px;
+}
+
+.preview-toolbar__right {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.preview-wrap {
+  height: 100%;
+  min-height: 0;
+}
+
+.preview-stage {
+  position: relative;
+  height: 100%;
+  overflow: auto;
+  background:
+    radial-gradient(900px 500px at 50% 0%, color-mix(in srgb, var(--gold) 5%, transparent), transparent 60%),
+    var(--bg-deep);
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--ink) 5%, transparent) 0.6px,
+    transparent 0.6px
+  );
+  background-size: 17px 17px;
+}
+
+.preview-zoom {
+  width: max-content;
+  min-width: 100%;
+  zoom: var(--preview-zoom);
+}
+
+.preview-pages {
+  min-height: 100%;
+  padding: 28px 0 80px;
+}
+
+.preview-pages .docx-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 26px;
+  padding: 0 !important;
+  background: transparent !important;
+}
+
+.preview-pages .docx-wrapper > section.docx {
+  margin: 0 !important;
+  border: 1px solid var(--page-border) !important;
+  background: #fffdf8 !important;
+  box-shadow: var(--shadow-page) !important;
+  color: #20261f !important;
+}
+
+.preview-pages .docx-wrapper > section.docx:last-child {
+  margin-bottom: 0 !important;
+}
+
+.preview-style-host {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.preview-loading {
+  position: absolute;
+  top: 26px;
+  left: 50%;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 13px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface-glass);
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(12px);
+  transform: translateX(-50%);
+}
+
+.preview-loading__spinner {
+  display: flex;
+  width: 26px;
+  height: 26px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.preview-loading strong {
+  display: block;
+  font-size: 9.5px;
+  font-weight: 650;
+}
+
+.preview-loading p {
+  margin-top: 1px;
+  color: var(--faint);
+  font-size: 7.5px;
+}
+
+.preview-error {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 30;
+  display: flex;
+  width: min(370px, calc(100% - 32px));
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 30px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+  text-align: center;
+  transform: translate(-50%, -50%);
+}
+
+.preview-error__icon {
+  display: flex;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.preview-error h3 {
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.preview-error p {
+  max-width: 40ch;
+  color: var(--muted);
+  font-size: 9.5px;
+  line-height: 1.55;
+}
+
+.preview-error__actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+
+
+/* Compact layouts for the paper stage and preview toolbar. */
+
+@media (max-width: 820px) {
+  .editor-stage {
+    padding: 18px 12px 46px;
+  }
+
+  .preview-toolbar {
+    padding: 0 10px;
+  }
+
+  .preview-toolbar__right .ui-btn--ghost {
+    display: none;
+  }
+
+  .preview-toolbar__right .ui-btn--secondary {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .editor-stage {
+    padding: 12px 6px 36px;
+  }
+
+  .preview-toolbar__left p {
+    display: none;
+  }
+
+  .preview-toolbar__right .ui-btn__label {
+    display: none;
+  }
+
+  .preview-toolbar__right .ui-btn {
+    width: 30px;
+    padding: 0;
+  }
+}

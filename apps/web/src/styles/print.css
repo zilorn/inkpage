@@ -1,0 +1,52 @@
+@media print {
+  html,
+  body,
+  #app {
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+
+  body,
+  .app-shell,
+  .app-main,
+  .editor-main,
+  .editor-body,
+  .editor-stage-wrap {
+    display: block !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+
+  .app-rail,
+  .editor-topbar,
+  .ribbon,
+  .editor-statusbar,
+  .find-panel,
+  .table-toolbar,
+  .focus-exit,
+  .ui-popover__panel,
+  .toast-host,
+  .rail-scrim,
+  .ui-modal-backdrop,
+  .editor-edit-layer,
+  .editor-loading,
+  .editor-fallback,
+  .drop-overlay,
+  .busy-overlay {
+    display: none !important;
+  }
+
+  .app-shell::before,
+  .app-shell::after {
+    display: none !important;
+  }
+
+  @page {
+    margin: 0;
+    size: auto;
+  }
+}

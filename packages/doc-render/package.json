@@ -1,0 +1,26 @@
+{
+  "name": "@inkpage/doc-render",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "solid": "./src/index.ts",
+      "import": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./styles.css": "./src/styles/index.css"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@inkpage/core": "workspace:*",
+    "@inkpage/ui": "workspace:*",
+    "docx-preview": "0.4.1",
+    "lucide-solid": "^1.82.0",
+    "solid-js": "^1.9.14"
+  }
+}
