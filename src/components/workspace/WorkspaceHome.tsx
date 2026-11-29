@@ -26,6 +26,7 @@ import { TemplateCard } from "./TemplateCard";
 import { DOCUMENT_TEMPLATES, type DocumentTemplate } from "../../lib/demo";
 import { useDocumentLibrary } from "../../hooks/useDocumentLibrary";
 import { useTheme } from "../../hooks/useTheme";
+import { sidebarCollapsed } from "../../stores/sidebar";
 import { notify } from "../ui/Toast";
 import { ConfirmDialog, PromptDialog } from "../ui/Dialogs";
 import { Button, Spinner } from "../ui/Button";
@@ -208,7 +209,11 @@ export const WorkspaceHome: Component = () => {
   }
 
   return (
-    <div class="app-shell workspace-shell" data-rail-open={railOpen() ? "true" : undefined}>
+    <div
+      class="app-shell workspace-shell"
+      data-rail-open={railOpen() ? "true" : undefined}
+      data-rail-collapsed={sidebarCollapsed() ? "true" : undefined}
+    >
       <AppRail
         documents={library.documents()}
         activeNav="workspace"
