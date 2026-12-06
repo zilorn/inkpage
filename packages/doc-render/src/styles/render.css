@@ -223,6 +223,16 @@
   margin-bottom: 0 !important;
 }
 
+/*
+ * Word stores equations as OMML and docx-preview converts them to MathML.
+ * Fraction parts are laid out at the compact script size, so formulas read
+ * smaller than the surrounding text unless the whole expression is scaled up.
+ */
+.preview-pages .docx-wrapper math {
+  font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", "Noto Sans Math", math, serif;
+  font-size: 1.3em;
+}
+
 .preview-style-host {
   position: absolute;
   width: 0;

@@ -35,6 +35,10 @@ export async function extractDocxMeta(buffer: ArrayBuffer, fallbackName: string)
     }
 
     const documentXml = parseXml(await documentFile.async("string"));
+    if (elements(documentXml, "oMath").length > 0) {
+      // Mammoth does not convert OMML, so equations would disappear silently.
+      messages.push("Word 公式暂不随文档导入，已跳过；可在「插入 → 公式」中重新添加。");
+    }
     const sections = elements(documentXml, "sectPr");
     const sectPr = sections[sections.length - 1];
     if (!sectPr) {

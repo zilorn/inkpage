@@ -7,6 +7,7 @@ import {
   ListTree,
   Minus,
   SeparatorHorizontal,
+  Sigma,
   Unlink,
 } from "lucide-solid";
 import type { EditorUiState } from "@inkpage/core";
@@ -23,6 +24,7 @@ export interface InsertRibbonProps {
   state: EditorUiState;
   onRequestImage: () => void;
   onOpenLink: () => void;
+  onRequestEquation: () => void;
 }
 
 export const InsertRibbon: Component<InsertRibbonProps> = props => (
@@ -73,6 +75,15 @@ export const InsertRibbon: Component<InsertRibbonProps> = props => (
         label="插入日期"
         icon={<CalendarDays size={15} />}
         onClick={() => insertToday(props.editor)}
+      />
+    </RibbonGroup>
+    <RibbonDivider />
+
+    <RibbonGroup label="公式">
+      <RibbonTextButton
+        label="公式"
+        icon={<Sigma size={15} />}
+        onClick={props.onRequestEquation}
       />
     </RibbonGroup>
   </>

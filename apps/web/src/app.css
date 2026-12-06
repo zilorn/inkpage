@@ -1,6 +1,7 @@
 @import "@inkpage/ui/tokens.css";
 @import "./styles/base.css";
 @import "@inkpage/ui/styles.css";
+@import "katex/dist/katex.min.css";
 @import "@inkpage/doc-render/styles.css";
 @import "./styles/workspace.css";
 @import "./styles/editor.css";

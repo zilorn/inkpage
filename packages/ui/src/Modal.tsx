@@ -41,9 +41,14 @@ export const Modal: Component<ModalProps> = props => {
   createEffect(() => {
     if (!props.open) return;
     const timer = window.setTimeout(() => {
-      const focusable = panel?.querySelector<HTMLElement>(
-        "input:not([type=hidden]), textarea, select, button:not([data-modal-close])",
-      );
+      // An explicit marker wins over document order: dialogs that open with a
+      // palette of buttons still want their text field focused first.
+      const preferred = panel?.querySelector<HTMLElement>("[data-autofocus]");
+      const focusable =
+        preferred ??
+        panel?.querySelector<HTMLElement>(
+          "input:not([type=hidden]), textarea, select, button:not([data-modal-close])",
+        );
       focusable?.focus();
     }, 30);
     onCleanup(() => window.clearTimeout(timer));

@@ -1212,7 +1212,8 @@
 }
 
 /* ——— Table toolbar ——— */
-.table-toolbar {
+.table-toolbar,
+.equation-toolbar {
   position: absolute;
   bottom: 20px;
   left: 50%;
@@ -1229,7 +1230,13 @@
   animation: pop-in 0.15s ease-out;
 }
 
-.table-tool {
+.table-tool,
+/* Keep the formula tools above the table tools when both are visible. */
+.table-toolbar + .equation-toolbar {
+  bottom: 58px;
+}
+
+.equation-tool {
   display: flex;
   height: 27px;
   align-items: center;
@@ -1242,16 +1249,19 @@
   white-space: nowrap;
 }
 
-.table-tool:hover {
+.table-tool:hover,
+.equation-tool:hover {
   background: var(--surface-2);
   color: var(--ink);
 }
 
-.table-tool[data-danger="true"] {
+.table-tool[data-danger="true"],
+.equation-tool[data-danger="true"] {
   color: var(--danger);
 }
 
-.table-tool[data-danger="true"]:hover {
+.table-tool[data-danger="true"]:hover,
+.equation-tool[data-danger="true"]:hover {
   background: var(--danger-soft);
 }
 
@@ -1804,7 +1814,8 @@
     right: 10px;
   }
 
-  .table-toolbar {
+  .table-toolbar,
+  .equation-toolbar {
     bottom: 12px;
     max-width: calc(100% - 20px);
     overflow-x: auto;
@@ -1877,4 +1888,257 @@
 
 .ribbon-text-button__icon:empty {
   display: none;
+}
+
+/* ——— 公式 (inline atom + display block) ——— */
+.ink-equation {
+  display: inline-block;
+  padding: 0 2px;
+  border-radius: 4px;
+  cursor: default;
+  vertical-align: baseline;
+  transition: background-color 120ms ease, box-shadow 120ms ease;
+}
+
+.ink-equation:hover {
+  background: var(--accent-faint);
+}
+
+.ink-equation--block {
+  display: block;
+  margin: 10px 0;
+  padding: 6px 0;
+  text-align: center;
+}
+
+.ink-equation--block .ink-equation__body {
+  display: inline-block;
+}
+
+.ink-equation .katex {
+  font-size: 1.06em;
+}
+
+.ink-equation--block .katex {
+  font-size: 1.16em;
+}
+
+.ink-equation__body[data-state="error"] {
+  color: var(--danger);
+  font-family: var(--font-doc);
+  font-style: italic;
+}
+
+.ink-equation__body[data-state="empty"] {
+  color: var(--faint);
+  font-family: var(--font-ui);
+  font-size: 0.9em;
+}
+
+.ink-equation.ProseMirror-selectednode,
+.ink-equation.ProseMirror-selectednode:hover {
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+/* ——— 公式对话框 ——— */
+.equation-dialog {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: stretch;
+}
+
+.equation-dialog__editor {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.equation-dialog__palette {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.equation-dialog__palette-tabs {
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: thin;
+}
+
+.equation-dialog__palette-tab {
+  flex: none;
+  padding: 4px 9px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.equation-dialog__palette-tab:hover {
+  background: var(--surface-3);
+  color: var(--ink-2);
+}
+
+.equation-dialog__palette-tab[data-active="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.equation-dialog__symbols {
+  display: grid;
+  gap: 4px;
+  grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+  max-height: 132px;
+  overflow-y: auto;
+  padding: 7px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.equation-dialog__symbol {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  padding: 3px 4px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font-family: var(--font-doc);
+  font-size: 12px;
+  line-height: 1.2;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.equation-dialog__symbol:hover {
+  border-color: color-mix(in srgb, var(--accent) 34%, transparent);
+  background: var(--accent-faint);
+  color: var(--accent);
+}
+
+.equation-dialog__field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.equation-dialog__field-label {
+  color: var(--muted);
+  font-size: 9.5px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.equation-dialog__input {
+  min-height: 76px;
+  padding: 9px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: ui-monospace, "SFMono-Regular", "Cascadia Code", Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.equation-dialog__input:focus-visible {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  outline: 2px solid color-mix(in srgb, var(--accent) 22%, transparent);
+  outline-offset: 1px;
+}
+
+.equation-dialog__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.equation-dialog__hint {
+  flex: 1;
+  min-width: 140px;
+  color: var(--faint);
+  font-size: 9.5px;
+  line-height: 1.5;
+}
+
+.equation-dialog__error {
+  color: var(--danger);
+}
+
+.equation-dialog__preview {
+  display: flex;
+  min-height: 140px;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.equation-dialog__preview-label {
+  color: var(--faint);
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.equation-dialog__preview-body {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  padding: 6px;
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.equation-dialog__preview-body .katex {
+  font-size: 1.35em;
+}
+
+.equation-dialog__preview-body .katex-display {
+  margin: 0;
+}
+
+.equation-dialog__preview-body[data-state="error"] {
+  color: var(--danger);
+  font-family: var(--font-doc);
+  font-style: italic;
+}
+
+.equation-dialog__spacer {
+  flex: 1;
+}
+
+@media (max-width: 720px) {
+  .equation-dialog {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .equation-dialog__preview {
+    min-height: 96px;
+  }
 }

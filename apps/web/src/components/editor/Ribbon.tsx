@@ -41,6 +41,7 @@ export interface RibbonProps {
   onOpenPageSetup: () => void;
   onRequestImage: () => void;
   onOpenLink: () => void;
+  onRequestEquation: () => void;
   onOpenStats: () => void;
   onPageChange: (page: PageSettings) => void;
   viewMode: ViewMode;
@@ -99,6 +100,7 @@ export const Ribbon: Component<RibbonProps> = props => (
                 state={props.state}
                 onRequestImage={props.onRequestImage}
                 onOpenLink={props.onOpenLink}
+                onRequestEquation={props.onRequestEquation}
               />
             </Match>
             <Match when={props.tab === "layout"}>
