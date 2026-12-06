@@ -9,6 +9,7 @@ import {
   ImageRun,
   LevelFormat,
   LineRuleType,
+  Math as DocxMath,
   Packer,
   PageBreak,
   PageNumber,
@@ -35,6 +36,7 @@ import {
 import type { PageSettings } from "./types";
 import { cssLengthToPt, mmToPx, mmToTwips, ptToHalfPoints } from "./page";
 import { escapeHtml, sanitizeFileName } from "./utils";
+import { buildMathElement } from "./equation";
 
 type Mutable<T> = { -readonly [K in keyof T]: T[K] };
 
@@ -59,6 +61,13 @@ interface InlinePiece {
   link?: string;
   break?: number;
 }
+
+interface MathPiece {
+  kind: "math";
+  latex: string;
+}
+
+type Piece = InlinePiece | MathPiece;
 
 interface ImageAsset {
   data: Uint8Array;
@@ -418,8 +427,12 @@ async function convertBlocks(nodes: ChildNode[], context: ConvertContext): Promi
 
   const flushInline = async () => {
     if (inlineBuffer.length === 0) return;
-    const hasText = inlineBuffer.some(node => (node.textContent || "").trim().length > 0);
-    if (hasText) {
+    const hasContent = inlineBuffer.some(
+      node =>
+        (node.textContent || "").trim().length > 0 ||
+        (node instanceof HTMLElement && (node.hasAttribute("data-ink-equation") || node.tagName === "IMG")),
+    );
+    if (hasContent) {
       output.push(makeParagraphFromInline(inlineBuffer, context));
     }
     inlineBuffer = [];
@@ -450,6 +463,18 @@ async function convertBlocks(nodes: ChildNode[], context: ConvertContext): Promi
 
 async function convertBlock(element: HTMLElement, context: ConvertContext): Promise<FileChild[]> {
   const tag = element.tagName;
+
+  if (element.getAttribute("data-ink-equation") === "block") {
+    const latex = element.getAttribute("data-latex") || "";
+    const math = buildMathElement(latex);
+    return [
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        spacing: { before: 160, after: 160 },
+        children: math ? [math] : [new TextRun({ text: latex })],
+      }),
+    ];
+  }
 
   if (tag === "H1" || tag === "H2" || tag === "H3" || tag === "H4" || tag === "H5" || tag === "H6") {
     return [paragraphFromElement(element, context, headingLevelFor(tag))];
@@ -756,12 +781,12 @@ function lineSpacingFor(element: HTMLElement) {
 }
 
 function inlineChildren(element: HTMLElement, context: ConvertContext) {
-  const pieces: InlinePiece[] = [];
+  const pieces: Piece[] = [];
   collectInlinePieces(element, {}, pieces);
   return piecesToChildren(pieces);
 }
 
-function collectInlinePieces(node: Node, inherited: InlineStyle, pieces: InlinePiece[]) {
+function collectInlinePieces(node: Node, inherited: InlineStyle, pieces: Piece[]) {
   if (node.nodeType === Node.TEXT_NODE) {
     const text = (node.textContent || "").replace(/\u00a0/g, "\u00a0").replace(/\t/g, "    ");
     if (text) {
@@ -771,6 +796,10 @@ function collectInlinePieces(node: Node, inherited: InlineStyle, pieces: InlineP
   }
   if (!(node instanceof HTMLElement)) return;
 
+  if (node.hasAttribute("data-ink-equation")) {
+    pieces.push({ kind: "math", latex: node.getAttribute("data-latex") || "" });
+    return;
+  }
   if (node.tagName === "BR") {
     pieces.push({ kind: "text", text: "", style: inherited, break: 1 });
     return;
@@ -818,7 +847,8 @@ function collectInlinePieces(node: Node, inherited: InlineStyle, pieces: InlineP
     collectInlinePieces(child, next, pieces);
     if (link) {
       for (let index = before; index < pieces.length; index += 1) {
-        if (!pieces[index].link) pieces[index].link = link;
+        const piece = pieces[index];
+        if (piece.kind === "text" && !piece.link) piece.link = link;
       }
     }
   }
@@ -845,8 +875,8 @@ function applyInlineStyle(element: HTMLElement, style: InlineStyle) {
   if (font) style.font = font;
 }
 
-function piecesToChildren(pieces: InlinePiece[]) {
-  const children: Array<TextRun | ExternalHyperlink | ImageRun> = [];
+function piecesToChildren(pieces: Piece[]) {
+  const children: Array<TextRun | ExternalHyperlink | ImageRun | DocxMath> = [];
   let link = "";
   let buffer: TextRun[] = [];
 
@@ -867,6 +897,13 @@ function piecesToChildren(pieces: InlinePiece[]) {
   };
 
   for (const piece of pieces) {
+    if (piece.kind === "math") {
+      setLink("");
+      const math = buildMathElement(piece.latex);
+      if (math) children.push(math);
+      else if (piece.latex.trim()) buffer.push(new TextRun({ text: piece.latex }));
+      continue;
+    }
     const maybeImage = (piece as InlinePiece & { image?: ImageAsset }).image;
     if (maybeImage) {
       setLink("");

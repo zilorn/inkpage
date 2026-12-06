@@ -6,9 +6,11 @@ import {
   insertPageBreak,
   insertTableOfContents,
   insertToday,
+  removeEquation,
   tableCommand,
 } from "./editor-actions";
 import { HIGHLIGHT_COLORS } from "./editor";
+import { selectedEquation } from "./equation-editor";
 
 export type ContextMenuCommand =
   | "cut"
@@ -31,6 +33,9 @@ export type ContextMenuCommand =
   | "insertPageBreak"
   | "insertToc"
   | "insertDate"
+  | "insertEquation"
+  | "editEquation"
+  | "deleteEquation"
   | "rowBefore"
   | "rowAfter"
   | "deleteRow"
@@ -54,7 +59,7 @@ export interface ContextMenuItem {
 }
 
 export interface ContextMenuSection {
-  key: "clipboard" | "link" | "image" | "table" | "format" | "insert" | "select";
+  key: "clipboard" | "link" | "image" | "equation" | "table" | "format" | "insert" | "select";
   label?: string;
   items: ContextMenuItem[];
 }
@@ -117,6 +122,17 @@ export function buildContextMenu(editor: Editor, state: EditorUiState): ContextM
     });
   }
 
+  if (state.inEquation) {
+    sections.push({
+      key: "equation",
+      label: "公式",
+      items: [
+        { id: "editEquation", label: "编辑公式" },
+        { id: "deleteEquation", label: "删除公式", danger: true },
+      ],
+    });
+  }
+
   if (state.inTable) {
     sections.push({
       key: "table",
@@ -162,6 +178,7 @@ export function buildContextMenu(editor: Editor, state: EditorUiState): ContextM
         { id: "insertPageBreak", label: "分页符" },
         { id: "insertToc", label: "目录" },
         { id: "insertDate", label: "插入日期" },
+        { id: "insertEquation", label: "公式" },
       ],
     });
   }
@@ -177,6 +194,8 @@ export function buildContextMenu(editor: Editor, state: EditorUiState): ContextM
 export interface ContextMenuHandlers {
   requestImage: () => void;
   editLink: () => void;
+  requestEquation: () => void;
+  editEquation: () => void;
   notifyError: (title: string, detail?: string) => void;
 }
 
@@ -273,6 +292,17 @@ export async function runContextMenuCommand(
     case "insertDate":
       insertToday(editor);
       return;
+    case "insertEquation":
+      handlers.requestEquation();
+      return;
+    case "editEquation":
+      handlers.editEquation();
+      return;
+    case "deleteEquation": {
+      const equation = selectedEquation(editor);
+      if (equation) removeEquation(editor, equation);
+      return;
+    }
     case "deleteImage":
       if (editor.isActive("image")) editor.chain().focus().deleteSelection().run();
       return;

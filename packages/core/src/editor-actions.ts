@@ -1,5 +1,6 @@
 import type { Editor } from "@tiptap/core";
 import { clamp, cssLengthToPt } from "./page";
+import type { EquationSelection } from "./equation-editor";
 
 export interface EditorUiState {
   bold: boolean;
@@ -25,6 +26,7 @@ export interface EditorUiState {
   canUndo: boolean;
   canRedo: boolean;
   inTable: boolean;
+  inEquation: boolean;
   selectedText: string;
 }
 
@@ -77,6 +79,7 @@ export function getEditorUiState(editor: Editor): EditorUiState {
     canUndo: editor.can().undo(),
     canRedo: editor.can().redo(),
     inTable: editor.isActive("table"),
+    inEquation: editor.isActive("inkEquation") || editor.isActive("inkEquationBlock"),
     selectedText,
   };
 }
@@ -231,6 +234,24 @@ export function insertToday(editor: Editor) {
     day: "numeric",
   });
   editor.chain().focus().insertContent(text).run();
+}
+
+export function insertEquation(editor: Editor, options: { latex: string; display?: boolean }) {
+  return editor.chain().focus().insertEquation(options).run();
+}
+
+export function updateEquation(editor: Editor, selection: EquationSelection, latex: string) {
+  const type = selection.display ? "inkEquationBlock" : "inkEquation";
+  return editor
+    .chain()
+    .focus()
+    .setNodeSelection(selection.pos)
+    .updateAttributes(type, { latex: latex.trim() })
+    .run();
+}
+
+export function removeEquation(editor: Editor, selection: EquationSelection) {
+  return editor.chain().focus().setNodeSelection(selection.pos).deleteSelection().run();
 }
 
 export function normalizeLinkHref(raw: string) {

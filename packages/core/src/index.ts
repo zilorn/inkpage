@@ -12,5 +12,7 @@ export * from "./docx-import";
 export * from "./docx-meta";
 export * from "./editor";
 export * from "./editor-actions";
+export * from "./equation";
+export * from "./equation-editor";
 export * from "./context-menu";
 export * from "./export";
