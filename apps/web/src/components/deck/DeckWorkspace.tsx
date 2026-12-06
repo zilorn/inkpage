@@ -15,6 +15,7 @@ import { EditorError, EditorLoading } from "../editor/EditorLoading";
 import { DeckTopBar } from "./DeckTopBar";
 import { SlideRail } from "./SlideRail";
 import { DeckToolbar } from "./DeckToolbar";
+import { DeckNotes } from "./DeckNotes";
 import { DeckActionDialogs } from "./DeckActionDialogs";
 import {
   DeckPreview,
@@ -74,6 +75,7 @@ export const DeckWorkspace: Component<{ deckId: string }> = props => {
 
   const [viewMode, setViewMode] = createSignal<ViewMode>("edit");
   const [railOpen, setRailOpen] = createSignal(false);
+  const [notesOpen, setNotesOpen] = createSignal(false);
   const [activeIndex, setActiveIndex] = createSignal(0);
   const [selectedId, setSelectedId] = createSignal<string | null>(null);
   const [presenting, setPresenting] = createSignal(false);
@@ -495,6 +497,8 @@ export const DeckWorkspace: Component<{ deckId: string }> = props => {
                     onDelete={deleteSelected}
                     onResetBackground={handleResetBackground}
                     onBackgroundColor={handleBackgroundColor}
+                    notesOpen={notesOpen()}
+                    onToggleNotes={() => setNotesOpen(open => !open)}
                   />
 
                   <div class="deck-editor">
@@ -538,6 +542,20 @@ export const DeckWorkspace: Component<{ deckId: string }> = props => {
                         {aspectLabel(current().size)}
                       </div>
                     </div>
+
+                    <Show when={notesOpen()}>
+                      <DeckNotes
+                        slide={activeSlide()}
+                        index={activeIndex()}
+                        total={current().slides.length}
+                        onInput={text => {
+                          patchActiveSlide(slide =>
+                            (slide.notes ?? "") === text ? slide : { ...slide, notes: text },
+                          );
+                        }}
+                        onClose={() => setNotesOpen(false)}
+                      />
+                    </Show>
                   </div>
                 </Show>
               </>

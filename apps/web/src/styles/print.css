@@ -57,6 +57,7 @@
   .deck-preview-toolbar,
   .deck-stage__meta,
   .deck-rail,
+  .deck-notes,
   .deck-presenter {
     display: none !important;
   }

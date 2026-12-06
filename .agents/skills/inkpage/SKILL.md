@@ -76,7 +76,7 @@ description: Use when changing Inkpage's SolidStart workspace, Tiptap Word edito
 2. Browser smoke test at `/`: create/open a doc, type, wait for saved state.
 3. Open the demo doc, switch to preview, confirm A4 pagination and page numbers; export `.docx`.
 4. Validate the DOCX: `unzip -t file.docx`; check `word/document.xml`, `word/header*.xml`, `word/footer*.xml` with an XML parser.
-5. Deck smoke test: open the demo deck or a template, edit text, wait for saved, add/duplicate/reorder/delete a slide, switch layout and theme, preview all slides, enter/exit presentation with arrows/Esc.
+5. Deck smoke test: open the demo deck or a template, edit text, wait for saved, add/duplicate/reorder/delete a slide, switch layout and theme, open the notes pane and write per-slide notes, preview all slides, enter/exit presentation with arrows/Esc.
 6. Export `.pptx`: `unzip -t`; parse `ppt/presentation.xml` (`sldSz`), slide count and `ppt/slides/*.xml` text/bullets/colors. Re-import the exported file and confirm bullets, boxes and hairlines survive.
 7. Import a real `.pptx` with text, bullets, an image, a table and notes; confirm the summary/messages and rendered slides.
 8. Legacy `.doc`: POST a real OLE sample to `/api/doc-convert`; confirm JSON and the fallback message.
@@ -86,4 +86,4 @@ description: Use when changing Inkpage's SolidStart workspace, Tiptap Word edito
 
 No track changes, comments, footnotes, columns, complex fields, equations, embedded OLE, macros, or digital signatures. DOCX import is semantic (Mammoth), not pixel-identical; `.doc` export is compatibility HTML.
 
-Decks: no animations, transitions, charts, SmartArt, audio/video, masters/layout inheritance, per-character rich text, comments or revision tracking. PPTX import is semantic and group/master effects may be simplified; `.ppt` is refused. Presenter notes are preserved on import and export but there is no notes editing UI yet.
+Decks: no animations, transitions, charts, SmartArt, audio/video, masters/layout inheritance, per-character rich text, comments or revision tracking. PPTX import is semantic and group/master effects may be simplified; `.ppt` is refused. Presenter notes are edited from the deck toolbar and saved/exported with the deck.

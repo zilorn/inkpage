@@ -12,6 +12,7 @@ import {
   Minus,
   Palette,
   Plus,
+  StickyNote,
   Trash2,
   Type,
   Underline,
@@ -38,6 +39,8 @@ export interface DeckToolbarProps {
   onDelete: () => void;
   onResetBackground: () => void;
   onBackgroundColor: (color: string) => void;
+  notesOpen: boolean;
+  onToggleNotes: () => void;
 }
 
 export const DeckToolbar: Component<DeckToolbarProps> = props => {
@@ -262,6 +265,15 @@ export const DeckToolbar: Component<DeckToolbarProps> = props => {
             删除元素
           </Button>
         </Show>
+        <Button
+          variant={props.notesOpen ? "secondary" : "ghost"}
+          size="sm"
+          icon={<StickyNote size={14} />}
+          onClick={props.onToggleNotes}
+          aria-pressed={props.notesOpen}
+        >
+          备注
+        </Button>
         <Popover
           title="页面背景"
           trigger={() => (

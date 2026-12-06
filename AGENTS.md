@@ -32,6 +32,6 @@ PORT=3104 pnpm start
 ## 完成标准
 
 - 代码改动后运行 `pnpm typecheck` 和 `pnpm build`。
-- UI 改动用真实浏览器走通工作区、Word 编辑器与演示编辑器；演示至少覆盖编辑、自动保存、新增幻灯片、切换版式/主题、整体预览与放映。
+- UI 改动用真实浏览器走通工作区、Word 编辑器与演示编辑器；演示至少覆盖编辑、自动保存、新增幻灯片、切换版式/主题、备注编辑、整体预览与放映。
 - 演示导出后用 `unzip -t` 与 XML 解析检查 `ppt/presentation.xml`、`ppt/slides/*.xml`；再导入一次导出的文件与一份真实 `.pptx` 样本。
 - 按逻辑拆分 Git 提交，保持 `git status` 干净。
