@@ -1,9 +1,13 @@
 import { type Component } from "solid-js";
 import { ArrowUpRight } from "lucide-solid";
-import type { DocumentTemplate } from "@inkpage/core";
+interface TemplateSummary {
+  name: string;
+  description: string;
+  title: string;
+}
 
 export const TemplateCard: Component<{
-  template: DocumentTemplate;
+  template: TemplateSummary;
   index: number;
   onUse: () => void;
 }> = props => (

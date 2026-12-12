@@ -3,6 +3,8 @@
 @import "@inkpage/ui/styles.css";
 @import "katex/dist/katex.min.css";
 @import "@inkpage/doc-render/styles.css";
+@import "@inkpage/ppt-render/styles.css";
 @import "./styles/workspace.css";
 @import "./styles/editor.css";
+@import "./styles/deck.css";
 @import "./styles/print.css";
