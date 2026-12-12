@@ -2,6 +2,7 @@ import { For, Show, createEffect, createSignal, onMount, type Component } from "
 import { A, useNavigate } from "@solidjs/router";
 import {
   ArrowUpRight,
+  ChevronDown,
   FileText,
   LayoutGrid,
   LayoutTemplate,
@@ -24,7 +25,7 @@ import type { DeckActions } from "../../hooks/useDeckActions";
 import { formatBytes, formatRelativeTime } from "@inkpage/core";
 import { storageEstimate } from "@inkpage/core";
 import { sidebarCollapsed, toggleSidebar } from "../../stores/sidebar";
-import { IconButton } from "@inkpage/ui";
+import { IconButton, MenuItem, MenuLabel, Popover } from "@inkpage/ui";
 import { DocumentContextMenu } from "./DocumentContextMenu";
 
 export interface AppRailProps {
@@ -115,24 +116,58 @@ export const AppRail: Component<AppRailProps> = props => {
       </div>
 
       <div class="app-rail__actions">
-        <button type="button" class="rail-new" onClick={props.onNew} title="新建文档">
-          <span class="rail-new__icon">
-            <Plus size={16} />
-          </span>
-          <span class="rail-label">新建文档</span>
-          <span class="rail-new__hint rail-label">N</span>
-        </button>
-        <Show when={props.onNewDeck}>
-          <button
-            type="button"
-            class="rail-import"
-            onClick={() => props.onNewDeck?.()}
-            title="新建演示文稿"
-          >
-            <Presentation size={14} />
-            <span class="rail-label">新建演示</span>
-          </button>
-        </Show>
+        <Popover
+          align="start"
+          class="rail-create"
+          panelClass="rail-create__panel"
+          title="创建文件"
+          trigger={open => (
+            <button
+              type="button"
+              class="rail-new"
+              title="创建文件"
+              aria-haspopup="menu"
+              aria-expanded={open}
+            >
+              <span class="rail-new__icon">
+                <Plus size={16} />
+              </span>
+              <span class="rail-label">创建文件</span>
+              <ChevronDown
+                size={13}
+                class="rail-new__chevron rail-label"
+                data-open={open ? "true" : undefined}
+                aria-hidden="true"
+              />
+            </button>
+          )}
+        >
+          {close => (
+            <>
+              <MenuLabel>创建文件</MenuLabel>
+              <MenuItem
+                icon={<FileText size={15} />}
+                label="Word 文档"
+                hint=".docx"
+                onClick={() => {
+                  close();
+                  props.onNew();
+                }}
+              />
+              <Show when={props.onNewDeck}>
+                <MenuItem
+                  icon={<Presentation size={15} />}
+                  label="演示文稿"
+                  hint=".pptx"
+                  onClick={() => {
+                    close();
+                    props.onNewDeck?.();
+                  }}
+                />
+              </Show>
+            </>
+          )}
+        </Popover>
         <button type="button" class="rail-import" onClick={props.onImport} title="导入文件">
           <Upload size={14} />
           <span class="rail-label">导入文件</span>
