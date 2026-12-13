@@ -28,6 +28,7 @@ import {
   addSlide,
   applyLayout,
   createImageElement,
+  createShapeElement,
   createTextElement,
   downloadPptx,
   duplicateSlide,
@@ -39,7 +40,7 @@ import {
   updateSlide,
   updateSlideElement,
 } from "@inkpage/core";
-import type { Slide, SlideElement, SlideLayoutId } from "@inkpage/core";
+import type { Slide, SlideElement, SlideLayoutId, SlideShapeKind } from "@inkpage/core";
 import { useDeckLibrary } from "../../hooks/useDeckLibrary";
 import { useDeckSession } from "../../hooks/useDeckSession";
 import { useDeckActions } from "../../hooks/useDeckActions";
@@ -85,6 +86,7 @@ export const DeckWorkspace: Component<{ deckId: string }> = props => {
   const [busy, setBusy] = createSignal<string | null>(null);
 
   let imageInput: HTMLInputElement | undefined;
+  let backgroundInput: HTMLInputElement | undefined;
   let fileInput: HTMLInputElement | undefined;
 
   const deck = () => session.deck();
@@ -251,6 +253,12 @@ export const DeckWorkspace: Component<{ deckId: string }> = props => {
     setSelectedId(element.id);
   }
 
+  function insertShape(shape: SlideShapeKind) {
+    const element = createShapeElement(shape);
+    patchActiveSlide(slide => ({ ...slide, elements: [...slide.elements, element] }));
+    setSelectedId(element.id);
+  }
+
   function deleteSelected() {
     const id = selectedId();
     if (!id) return;
@@ -296,6 +304,32 @@ export const DeckWorkspace: Component<{ deckId: string }> = props => {
     } finally {
       setBusy(null);
       if (imageInput) imageInput.value = "";
+    }
+  }
+
+  async function applyBackgroundImage(file: File) {
+    if (!file.type.startsWith("image/")) {
+      notify.error("请选择图片", "支持 PNG、JPEG、WebP 等浏览器可显示的图片。");
+      return;
+    }
+    if (file.size > MAX_IMAGE_BYTES) {
+      notify.error("图片太大", "请选择小于 8 MB 的图片，避免演示文件过大。");
+      return;
+    }
+    setBusy("正在设置背景图片…");
+    try {
+      const src = await readFileAsDataUrl(file);
+      await imageSize(src);
+      patchActiveSlide(slide => setSlideBackground(slide, { type: "image", src }));
+      notify.success("已应用图片背景", "可在「背景」菜单中恢复主题背景。");
+    } catch (cause) {
+      notify.error(
+        "无法设置背景图片",
+        cause instanceof Error ? cause.message : "请选择有效的图片文件。",
+      );
+    } finally {
+      setBusy(null);
+      if (backgroundInput) backgroundInput.value = "";
     }
   }
 
@@ -493,10 +527,12 @@ export const DeckWorkspace: Component<{ deckId: string }> = props => {
                       if (id) patchElement(id, patch);
                     }}
                     onInsertImage={() => imageInput?.click()}
+                    onInsertShape={insertShape}
                     onInsertText={insertText}
                     onDelete={deleteSelected}
                     onResetBackground={handleResetBackground}
                     onBackgroundColor={handleBackgroundColor}
+                    onBackgroundImage={() => backgroundInput?.click()}
                     notesOpen={notesOpen()}
                     onToggleNotes={() => setNotesOpen(open => !open)}
                   />
@@ -572,6 +608,16 @@ export const DeckWorkspace: Component<{ deckId: string }> = props => {
         onChange={event => {
           const file = event.currentTarget.files?.[0];
           if (file) void insertImage(file);
+        }}
+      />
+      <input
+        ref={backgroundInput}
+        type="file"
+        accept="image/png,image/jpeg,image/gif,image/webp"
+        class="sr-only"
+        onChange={event => {
+          const file = event.currentTarget.files?.[0];
+          if (file) void applyBackgroundImage(file);
         }}
       />
       <input

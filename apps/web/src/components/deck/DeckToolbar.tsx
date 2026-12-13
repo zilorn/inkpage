@@ -5,6 +5,7 @@ import {
   AlignRight,
   Bold,
   ChevronDown,
+  Circle,
   ImagePlus,
   Italic,
   LayoutTemplate,
@@ -12,19 +13,36 @@ import {
   Minus,
   Palette,
   Plus,
+  Square,
+  SquareRoundCorner,
   StickyNote,
   Trash2,
   Type,
   Underline,
 } from "lucide-solid";
-import type { DeckTheme, SlideElement, SlideLayoutId } from "@inkpage/core";
+import type { DeckTheme, SlideElement, SlideLayoutId, SlideShapeKind } from "@inkpage/core";
 import {
   DECK_THEMES,
   SLIDE_LAYOUTS,
   layoutName,
   resolveTextStyle,
+  resolveTone,
 } from "@inkpage/core";
-import { Button, IconButton, MenuItem, MenuSeparator, Popover } from "@inkpage/ui";
+import { Button, IconButton, MenuItem, MenuLabel, MenuSeparator, Popover } from "@inkpage/ui";
+
+const SHAPE_OPTIONS: { id: SlideShapeKind; label: string; hint: string }[] = [
+  { id: "rect", label: "矩形", hint: "直角色块" },
+  { id: "roundRect", label: "圆角矩形", hint: "柔和卡片" },
+  { id: "ellipse", label: "椭圆", hint: "圆形 / 椭圆" },
+  { id: "line", label: "线条", hint: "强调分隔线" },
+];
+
+function shapeIcon(shape: SlideShapeKind) {
+  if (shape === "roundRect") return <SquareRoundCorner size={15} />;
+  if (shape === "ellipse") return <Circle size={15} />;
+  if (shape === "line") return <Minus size={15} />;
+  return <Square size={15} />;
+}
 
 export interface DeckToolbarProps {
   selected: SlideElement | null;
@@ -35,10 +53,12 @@ export interface DeckToolbarProps {
   onTheme: (themeId: string) => void;
   onFormat: (patch: Partial<SlideElement>) => void;
   onInsertImage: () => void;
+  onInsertShape: (shape: SlideShapeKind) => void;
   onInsertText: () => void;
   onDelete: () => void;
   onResetBackground: () => void;
   onBackgroundColor: (color: string) => void;
+  onBackgroundImage: () => void;
   notesOpen: boolean;
   onToggleNotes: () => void;
 }
@@ -46,7 +66,17 @@ export interface DeckToolbarProps {
 export const DeckToolbar: Component<DeckToolbarProps> = props => {
   const style = () => (props.selected ? resolveTextStyle(props.selected, props.theme) : null);
   const isText = () => props.selected?.kind === "text";
+  const isShape = () => props.selected?.kind === "shape";
   const fontSize = () => style()?.fontSize ?? 19;
+  const shapeFill = () => {
+    const selected = props.selected;
+    return (
+      selected?.fill ||
+      (selected?.shape === "line" ? selected.stroke : undefined) ||
+      resolveTone(selected?.tone, props.theme) ||
+      props.theme.accent
+    );
+  };
   const colors = () => [
     { label: "正文", value: props.theme.ink },
     { label: "次要", value: props.theme.muted },
@@ -246,6 +276,64 @@ export const DeckToolbar: Component<DeckToolbarProps> = props => {
         </div>
       </Show>
 
+      <Show when={isShape() && props.selected}>
+        <span class="deck-toolbar__divider" />
+        <div class="deck-toolbar__group">
+          <Popover
+            title={props.selected?.shape === "line" ? "线条颜色" : "形状填充"}
+            trigger={() => (
+              <button type="button" class="ui-btn ui-btn--ghost ui-btn--sm deck-toolbar__picker">
+                <span class="ui-btn__icon">
+                  <span class="deck-color-dot" style={{ background: shapeFill() }} />
+                </span>
+                <span class="ui-btn__label">
+                  {props.selected?.shape === "line" ? "线条" : "填充"}
+                </span>
+                <ChevronDown size={11} />
+              </button>
+            )}
+          >
+            {close => (
+              <>
+                <MenuItem
+                  label="恢复主题强调色"
+                  icon={<span class="deck-color-dot" style={{ background: props.theme.accent }} />}
+                  onClick={() => {
+                    close();
+                    props.onFormat({
+                      fill: undefined,
+                      tone: "accent",
+                      ...(props.selected?.shape === "line" ? { stroke: undefined } : {}),
+                    });
+                  }}
+                />
+                <MenuSeparator />
+                <div class="deck-color-grid">
+                  <For each={colors()}>
+                    {color => (
+                      <button
+                        type="button"
+                        class="deck-color-swatch"
+                        title={color.label}
+                        aria-label={color.label}
+                        style={{ background: color.value }}
+                        onClick={() => {
+                          close();
+                          props.onFormat({
+                            fill: color.value,
+                            ...(props.selected?.shape === "line" ? { stroke: undefined } : {}),
+                          });
+                        }}
+                      />
+                    )}
+                  </For>
+                </div>
+              </>
+            )}
+          </Popover>
+        </div>
+      </Show>
+
       <span class="deck-toolbar__spacer" />
 
       <div class="deck-toolbar__group">
@@ -257,6 +345,39 @@ export const DeckToolbar: Component<DeckToolbarProps> = props => {
         <Button variant="ghost" size="sm" icon={<ImagePlus size={14} />} onClick={props.onInsertImage}>
           图片
         </Button>
+        <Popover
+          title="插入形状"
+          trigger={() => (
+            <Button
+              variant="ghost"
+              size="sm"
+              icon={<Square size={14} />}
+              class="deck-toolbar__picker"
+            >
+              形状
+              <ChevronDown size={11} />
+            </Button>
+          )}
+        >
+          {close => (
+            <>
+              <MenuLabel>插入形状</MenuLabel>
+              <For each={SHAPE_OPTIONS}>
+                {option => (
+                  <MenuItem
+                    icon={shapeIcon(option.id)}
+                    label={option.label}
+                    hint={option.hint}
+                    onClick={() => {
+                      close();
+                      props.onInsertShape(option.id);
+                    }}
+                  />
+                )}
+              </For>
+            </>
+          )}
+        </Popover>
         <Button variant="ghost" size="sm" icon={<Type size={14} />} onClick={props.onInsertText}>
           文本框
         </Button>
@@ -292,6 +413,17 @@ export const DeckToolbar: Component<DeckToolbarProps> = props => {
                 }}
               />
               <MenuSeparator />
+              <MenuItem
+                label="图片背景…"
+                hint="PNG / JPEG"
+                icon={<ImagePlus size={15} />}
+                onClick={() => {
+                  close();
+                  props.onBackgroundImage();
+                }}
+              />
+              <MenuSeparator />
+              <MenuLabel>纯色背景</MenuLabel>
               <For each={colors()}>
                 {color => (
                   <MenuItem

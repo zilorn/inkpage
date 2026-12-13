@@ -5,6 +5,7 @@ import type {
   SlideBackground,
   SlideElement,
   SlideLayoutId,
+  SlideShapeKind,
   SlideSize,
   SlideTextRole,
 } from "./types";
@@ -199,6 +200,24 @@ export function createImageElement(
     w: 40,
     h: 40,
     fit: "cover",
+    ...overrides,
+  };
+}
+
+export function createShapeElement(
+  shape: SlideShapeKind = "rect",
+  overrides: Partial<SlideElement> = {},
+): SlideElement {
+  const line = shape === "line";
+  return {
+    id: makeId("el"),
+    kind: "shape",
+    shape,
+    x: line ? 28 : 37,
+    y: line ? 49 : 40,
+    w: line ? 44 : 26,
+    h: line ? 0.8 : 18,
+    tone: "accent",
     ...overrides,
   };
 }

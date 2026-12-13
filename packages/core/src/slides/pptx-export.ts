@@ -3,7 +3,7 @@ import { sanitizeFileName } from "../utils";
 import type { ExportResult } from "../types";
 import { deckSizeInches } from "./layouts";
 import { getDeckTheme } from "./themes";
-import { resolveTextStyle, slideBackground } from "./typography";
+import { resolveTextStyle, resolveTone, slideBackground } from "./typography";
 import type { DeckRecord, Slide, SlideElement } from "./types";
 
 type PptxGenJS = typeof PptxGenJSType;
@@ -186,17 +186,7 @@ function addShape(
   width: number,
   height: number,
 ) {
-  const fill = element.tone
-    ? element.tone === "accent"
-      ? theme.accent
-      : element.tone === "accentSoft"
-        ? theme.accentSoft
-        : element.tone === "muted"
-          ? theme.muted
-          : element.tone === "panel"
-            ? theme.panel
-            : theme.ink
-    : element.fill;
+  const fill = element.fill || resolveTone(element.tone, theme);
   const transparency =
     element.opacity !== undefined ? Math.round((1 - Math.min(1, Math.max(0, element.opacity))) * 100) : undefined;
   const common = {
@@ -208,11 +198,15 @@ function addShape(
   };
 
   if (element.shape === "line") {
+    // `height` is in inches; line width is in points. Native lines use their
+    // rendered thickness (element.h) as the PowerPoint line width.
+    const lineWidth =
+      element.strokeWidth || Math.max(0.5, (element.h / 100) * height * 72);
     slide.addShape(pptx.ShapeType.line, {
       ...common,
       line: {
-        color: hex(element.stroke || fill || theme.ink, theme.ink),
-        width: Math.max(0.5, element.strokeWidth || 1),
+        color: hex(element.fill || element.stroke || theme.ink, theme.ink),
+        width: lineWidth,
       },
     });
     return;
