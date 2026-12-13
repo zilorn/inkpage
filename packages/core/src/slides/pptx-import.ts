@@ -459,7 +459,7 @@ function readShapeDecoration(
   box: { x: number; y: number; w: number; h: number },
 ): SlideElement | null {
   const properties = child(shape, "spPr");
-  const preset = child(child(properties, "prstGeom"), "prst")?.getAttribute("prst") || "rect";
+  const preset = child(properties, "prstGeom")?.getAttribute("prst") || "rect";
   const solid = child(child(properties, "solidFill"), "srgbClr") || child(child(properties, "solidFill"), "schemeClr");
   const line = child(child(properties, "ln"), "solidFill");
   const lineColor = child(line, "srgbClr") || child(line, "schemeClr");
