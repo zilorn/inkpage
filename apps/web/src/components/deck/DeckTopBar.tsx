@@ -84,6 +84,9 @@ export const DeckTopBar: Component<DeckTopBarProps> = props => {
             {statusText()} · {props.slideCount} 页
           </span>
         </div>
+        <span class="deck-preview-badge" title="PowerPoint 演示功能处于预览阶段">
+          预览版
+        </span>
       </div>
 
       <div class="editor-topbar__center">

@@ -13,6 +13,22 @@
   color: var(--accent);
 }
 
+.deck-preview-badge {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  padding: 3px 6px;
+  border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--line));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent-soft) 70%, transparent);
+  color: var(--accent);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
 /* ——— Formatting toolbar ——— */
 
 .deck-toolbar {
@@ -605,6 +621,10 @@
 }
 
 @media (max-width: 720px) {
+  .deck-preview-badge {
+    display: none;
+  }
+
   .deck-toolbar__group--text .deck-toggle-group:nth-of-type(2) {
     display: none;
   }
