@@ -1,0 +1,213 @@
+/* Slide surface: everything is proportional to the deck width, so the same
+   markup works as a 960pt canvas, a 120px thumbnail or a printed page. */
+
+.ppt-slide {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  container-type: inline-size;
+  isolation: isolate;
+  color: var(--ppt-ink);
+  font-family: var(--font-ui);
+  text-rendering: optimizeLegibility;
+}
+
+.ppt-el {
+  position: absolute;
+  z-index: 1;
+  transform-origin: center center;
+}
+
+.ppt-el[data-locked="true"] {
+  pointer-events: none;
+}
+
+.ppt-text {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.ppt-text-inner {
+  width: 100%;
+  min-height: 1em;
+  outline: none;
+}
+
+.ppt-text-inner > p,
+.ppt-text-inner > div {
+  margin: 0;
+  min-height: 1em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ppt-slide[data-editable="true"] .ppt-text {
+  cursor: text;
+}
+
+.ppt-slide[data-editable="true"] .ppt-text-inner {
+  cursor: text;
+  user-select: text;
+}
+
+.ppt-slide[data-editable="true"] .ppt-text-inner:focus {
+  outline: 1px dashed color-mix(in srgb, var(--ppt-accent) 45%, transparent);
+  outline-offset: 2px;
+}
+
+.ppt-text-inner[contenteditable="true"]:empty::before {
+  color: color-mix(in srgb, var(--ppt-muted) 58%, transparent);
+  content: attr(data-placeholder);
+  pointer-events: none;
+}
+
+/* Bullets are drawn per block so typing a new line keeps the same rhythm. */
+.ppt-text[data-bullet="true"] .ppt-text-inner > p,
+.ppt-text[data-bullet="true"] .ppt-text-inner > div {
+  position: relative;
+  padding-left: 1.15em;
+}
+
+.ppt-text[data-bullet="true"] .ppt-text-inner > p::before,
+.ppt-text[data-bullet="true"] .ppt-text-inner > div::before {
+  position: absolute;
+  top: 0;
+  left: 0.05em;
+  color: color-mix(in srgb, currentColor 62%, transparent);
+  content: "•";
+  pointer-events: none;
+}
+
+/* Browser-inserted empty paragraphs keep their rhythm but should not paint a
+   bullet into a line the user has not written yet. */
+.ppt-text[data-bullet="true"] .ppt-text-inner > p:empty::before,
+.ppt-text[data-bullet="true"] .ppt-text-inner > div:empty::before,
+.ppt-text[data-bullet="true"] .ppt-text-inner > p:has(> br:only-child)::before,
+.ppt-text[data-bullet="true"] .ppt-text-inner > div:has(> br:only-child)::before {
+  content: none;
+}
+
+.ppt-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+
+.ppt-shape {
+  width: 100%;
+  height: 100%;
+}
+
+.ppt-slide__number {
+  position: absolute;
+  right: 4.6%;
+  bottom: 3.4%;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  opacity: 0.62;
+  z-index: 2;
+}
+
+/* ——— Editable stage ——— */
+
+.ppt-canvas {
+  position: relative;
+  width: 100%;
+  outline: none;
+}
+
+.ppt-selection {
+  position: absolute;
+  z-index: 40;
+  border: 1px solid color-mix(in srgb, var(--accent) 70%, transparent);
+  border-radius: 2px;
+  pointer-events: none;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--surface) 55%, transparent);
+}
+
+.ppt-selection__grip {
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  width: 30px;
+  height: 14px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  border-radius: 5px;
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+  cursor: grab;
+  pointer-events: auto;
+  transform: translateX(-50%);
+}
+
+.ppt-selection__grip::before {
+  display: block;
+  width: 12px;
+  height: 2px;
+  margin: 0 auto;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--accent) 70%, transparent);
+  box-shadow:
+    0 4px 0 color-mix(in srgb, var(--accent) 70%, transparent),
+    0 -4px 0 color-mix(in srgb, var(--accent) 70%, transparent);
+  content: "";
+}
+
+.ppt-selection__grip:active {
+  cursor: grabbing;
+}
+
+.ppt-selection__handle {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--accent) 70%, transparent);
+  border-radius: 2px;
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+  pointer-events: auto;
+}
+
+.ppt-selection__handle--nw {
+  top: -5px;
+  left: -5px;
+  cursor: nwse-resize;
+}
+
+.ppt-selection__handle--ne {
+  top: -5px;
+  right: -5px;
+  cursor: nesw-resize;
+}
+
+.ppt-selection__handle--sw {
+  bottom: -5px;
+  left: -5px;
+  cursor: nesw-resize;
+}
+
+.ppt-selection__handle--se {
+  right: -5px;
+  bottom: -5px;
+  cursor: nwse-resize;
+}
+
+.ppt-thumb {
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--page-border);
+  border-radius: 5px;
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+
+.ppt-thumb .ppt-slide {
+  pointer-events: none;
+}

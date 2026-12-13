@@ -8,14 +8,18 @@ import {
 } from "solid-js";
 import { Portal } from "solid-js/web";
 import { Copy, Download, ExternalLink, PencilLine, Trash2 } from "lucide-solid";
-import type { DocumentMenuState } from "../../hooks/useDocumentActions";
+
 
 const VIEWPORT_MARGIN = 8;
 
 export interface DocumentContextMenuProps {
-  menu: DocumentMenuState;
-  /** The document is the one currently open in the editor. */
+  menu: { x: number; y: number; title: string };
+  /** The item is the one currently open in its editor. */
   active: boolean;
+  /** Noun used in labels, such as 文档 or 演示. */
+  noun?: string;
+  downloadLabel?: string;
+  deleteLabel?: string;
   onClose: () => void;
   onOpen: () => void;
   onRename: () => void;
@@ -168,7 +172,7 @@ export const DocumentContextMenu: Component<DocumentContextMenuProps> = props =>
         ref={panel}
         class="ctx-menu doc-menu"
         role="menu"
-        aria-label={`文档操作：${props.menu.doc.title}`}
+        aria-label={`${props.noun || "文档"}操作：${props.menu.title}`}
         tabIndex={-1}
         style={{
           left: `${position()?.left ?? 0}px`,
@@ -177,8 +181,8 @@ export const DocumentContextMenu: Component<DocumentContextMenuProps> = props =>
         }}
         onContextMenu={event => event.preventDefault()}
       >
-        <div class="doc-menu__title" title={props.menu.doc.title}>
-          {props.menu.doc.title}
+        <div class="doc-menu__title" title={props.menu.title}>
+          {props.menu.title}
         </div>
         <button
           type="button"
@@ -226,7 +230,7 @@ export const DocumentContextMenu: Component<DocumentContextMenuProps> = props =>
           <span class="ctx-menu__icon">
             <Download size={14} />
           </span>
-          <span class="ctx-menu__text">下载 .docx</span>
+          <span class="ctx-menu__text">{props.downloadLabel || "下载 .docx"}</span>
         </button>
         <div class="ctx-menu__separator" role="separator" />
         <button
@@ -239,7 +243,7 @@ export const DocumentContextMenu: Component<DocumentContextMenuProps> = props =>
           <span class="ctx-menu__icon">
             <Trash2 size={14} />
           </span>
-          <span class="ctx-menu__text">删除文档</span>
+          <span class="ctx-menu__text">{props.deleteLabel || "删除文档"}</span>
         </button>
       </div>
     </Portal>

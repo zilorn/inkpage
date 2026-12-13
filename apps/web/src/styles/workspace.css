@@ -90,6 +90,19 @@
   padding: 0 2px;
 }
 
+.rail-create {
+  display: flex;
+  width: 100%;
+}
+
+.rail-create .ui-popover__trigger {
+  width: 100%;
+}
+
+.rail-create__panel {
+  min-width: 224px;
+}
+
 .rail-new {
   display: flex;
   width: 100%;
@@ -126,14 +139,14 @@
   background: color-mix(in srgb, var(--accent-ink) 14%, transparent);
 }
 
-.rail-new__hint {
+.rail-new__chevron {
   margin-left: auto;
-  padding: 1px 4px;
-  border: 1px solid color-mix(in srgb, var(--accent-ink) 24%, transparent);
-  border-radius: 4px;
-  color: color-mix(in srgb, var(--accent-ink) 72%, transparent);
-  font-size: 8px;
-  font-weight: 700;
+  color: color-mix(in srgb, var(--accent-ink) 62%, transparent);
+  transition: transform 0.16s ease;
+}
+
+.rail-new__chevron[data-open="true"] {
+  transform: rotate(180deg);
 }
 
 .rail-import {
@@ -752,6 +765,7 @@
 
 .ws-hero__actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 9px;
   margin-top: 26px;
 }
@@ -936,7 +950,7 @@
 .ws-metrics {
   display: grid;
   gap: 8px;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .ws-metric {

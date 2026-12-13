@@ -1,0 +1,43 @@
+/* Each slide prints as its own page at the deck's aspect ratio. The page size
+   itself is injected by `printDeck()` because it depends on the deck. */
+@media print {
+  .deck-preview,
+  .deck-preview__slides {
+    display: block !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+
+  .deck-preview__slides {
+    padding: 0 !important;
+  }
+
+  .deck-preview__slide {
+    width: 100% !important;
+    margin: 0 !important;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .deck-preview__slide:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  .deck-preview__slide .ppt-slide {
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .deck-preview__label,
+  .deck-preview-toolbar,
+  .deck-presenter {
+    display: none !important;
+  }
+}
